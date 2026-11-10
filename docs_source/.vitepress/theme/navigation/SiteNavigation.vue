@@ -107,7 +107,7 @@ watch([currentRoute, locale, keyboard], async ([item]) => {
 onMounted(() => {
   document.addEventListener('keydown', onKey);
   document.addEventListener('pointerdown', onOutside);
-  desktopQuery.value = window.matchMedia('(min-width: 1280px)');
+  desktopQuery.value = window.matchMedia('(min-width: 1100px)');
   desktopQuery.value.addEventListener('change', onResize);
 });
 onUnmounted(() => {

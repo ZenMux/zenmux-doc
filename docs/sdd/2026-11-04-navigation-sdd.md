@@ -152,3 +152,18 @@ Resources 根据当前语言链接目录，目录以相对 Markdown 链接进入
 GitHub 验证：Home/Docs 实际开发页面、Next 实际 HeaderActions 组件夹具完成浅/深主题共 6 组桌面检查和 3 组移动端检查。三端 SVG path 完全一致，点击区域 32×32px、图标 18×18px，搜索—GitHub—主题的顺序与 8px 按钮间隔通过；键盘可聚焦并在新标签打开正确地址，opener 为 null。768px 以下沿用隐藏辅助按钮的规则。Home 原有 API 请求偶发 AxiosError 单独记录，不作为此链接行为的断言。Next 完整 typecheck、Home header 定向 ESLint 通过。临时 Vitest/Playwright 用例和结果保存于 /tmp/zenmux-doc-precommit-20261110/，未新增仓库 e2e 用例；原 Home 开发服务恢复并保留运行。
 
 2026-11-10 Docs 提交前检查：仓库未配置 tsconfig/typecheck 或 vue-tsc，使用临时 vue-tsc 3.1.0、TypeScript 5.9.3 和缺失的第三方声明（@types/nprogress、@types/markdown-it-container）执行全量严格检查，显式覆盖隐藏 .vitepress 下的 TS/MTS/Vue，ES2022、Bundler 模块解析并使用项目实际 Vite client 声明；没有修改项目依赖。与 HEAD 对照后发现 6 条已有诊断：config.mts 中 sitemap lang 的可选类型不符合 VitePress LinkItem，两个 Markdown 容器 render 的 tokens/idx 缺少确定类型，breadcrumb.vue 将可选的组名加入 string[]。为满足提交前规则，lang 类型与 VitePress 契约一致，render tokens 使用 VitePress 导出的 MarkdownRenderer 类型，缺失组名使用空字符串默认值。当前完整 vue-tsc 检查通过；config.mts 修改前后的去类型 JS 完全一致，82 个中英文侧栏分组均有字符串组名，现有页面行为不变。共 40 个变更 Vue SFC 编译检查通过，中英文集成总览的相对 Markdown 链接全部存在，generator 语法检查和 git diff --check 通过。英文文章目录层级 [2,3] 恢复原配置。额外受影响文件是 docs_source/.vitepress/config.mts 和 theme/breadcrumb.vue；无需数据迁移或发布配置调整。
+
+
+## 2026-11-10 浏览器垂直标签栏下的桌面导航
+
+背景：浏览器垂直侧栏缩减页面内容宽度，用户截图中的可用宽度约 1128px；Header 和菜单 CSS 的 1280px 双重门槛使菜单提前折叠。临时浏览器复现在三端该宽度下均无法看到桌面菜单。
+
+目标与实现：三端桌面菜单、移动触发器和抽屉关闭判断统一到 1100px；Home 继续观察顶栏 clientWidth，Next/Docs 继续按视口媒体查询。Home/Next 在 1100–1279px 使用 16px 三列间距、1280–1439px 使用 24px；菜单自身保持 20px 间距，1440px 以上保持既有居中与 28px 间距。Docs 的移动端排序媒体查询同步为 max-width:1099px，防止桌面菜单在右侧操作区之后。低于 1100px 沿用现有抽屉；从抽屉切回桌面立即关闭，之后再次缩窄不自动打开。
+
+影响文件：docs_source/.vitepress/theme/navigation/SiteNavigation.vue 和 navigation.css。本 SDD 记录当前断点与验证。没有 API、数据、权限、路由或字体族变化；下拉面板仍为导航顶部 +48px、单列400px/双列800px，既有动画不变。
+
+验证计划：实际 Header 组件夹具覆盖 1100/1128/1200/1280/1366/1440px、中英文及德语长文案、登录前后、内部成员全量入口；实际 Docs 开发页面覆盖中英文登录前后。检查菜单可见、Logo/操作区无重叠、无横向溢出；1099/375px 检查折叠、抽屉打开与恢复桌面后关闭。保留 48px 和400/800px面板几何。运行临时 Vitest/Playwright 回归、各仓库完整类型检查和 diff --check；不运行生产构建。
+
+发布与兼容：各站点独立发布导航；无需迁移，旧链接及登录流程不变。回退时一并还原所有 CSS 与 JS 断点，避免只改显示阈值导致抽屉残留。没有待确认项。
+
+验证结果：临时 Vitest 的两项 Playwright 回归通过；Home/Next 实际 Header 布局与导航组件夹具共72组、Docs实际开发页面24组，共96组桌面布局均可见且与Logo/操作区无重叠、无横向溢出。Home/Next覆盖中英德与登录前后，Docs覆盖中英文与登录前后；三端的1099/375px抽屉开关、扩窗至1128px关闭共12次转换通过，Studio顶部48px/宽400px、Products宽800px通过。组件夹具模拟账号、静态配置和部分外围组件，Docs仅拦截只读账号/静态配置请求，不代表真实业务页面或登录流程验收。Next完整typecheck和Docs完整严格vue-tsc通过；Home完整源码检查与HEAD基线均4273条历史诊断，新增为0，沿用用户已接受历史错误的提交授权。临时脚本、几何结果和截图位于 /tmp/zenmux-header-width-20261110/；未新增仓库e2e用例。

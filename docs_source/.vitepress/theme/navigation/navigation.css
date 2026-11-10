@@ -50,13 +50,13 @@
 .VPNavBar .content-body > .social-links { display: none !important; }
 .VPNavBar .content-body > .login-button { order: 10; display: inline-flex; align-items: center; gap: 12px; }
 .docs-header-dashboard { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; border: .5px solid var(--zm-border-primary); background: var(--zm-bg-primary); color: var(--zm-text-primary); font-size: 14px; line-height: 18px; }
-@media (min-width: 1280px) {
+@media (min-width: 1100px) {
   .docs-desktop-navigation { display: flex; }
   .docs-mobile-navigation-trigger { display: none; }
   .VPNavBar.has-sidebar .content { padding-left: 0 !important; }
 }
 @media (min-width: 1440px) { .docs-desktop-navigation { gap: 28px; } }
-@media (max-width: 1279px) {
+@media (max-width: 1099px) {
   .VPNavBar .content-body > .docs-site-navigation { order: 20; margin-left: 0; }
   .VPNavBar .content-body { gap: 8px; }
   .VPNavBar .content-body > .translations, .VPNavBar .content-body > .appearance { display: none !important; }
@@ -110,7 +110,7 @@
 .VPNavBar .login-button .el-button { padding: 0 12px; font-family: inherit; }
 .VPNavBar .login-button .user-avatar-trigger { margin-left: 0; }
 @media (min-width: 768px) { .VPNavBar .wrapper { padding: 0 24px !important; } }
-@media (min-width: 1280px) {
+@media (min-width: 1100px) {
   .VPNavBar .container > .title { margin-right: 24px; }
   .VPNavBar .content-body { justify-content: flex-end; }
   .docs-site-navigation { display: flex; flex: 1; justify-content: center; margin-left: 0; margin-right: 16px; }
