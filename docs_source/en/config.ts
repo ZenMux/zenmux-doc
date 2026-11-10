@@ -118,97 +118,8 @@ export default defineLoacaleConfig({
   lang: "en-US",
   description: "zenmux.ai document",
   themeConfig: {
-    nav: [
-      {
-        text: "Studio",
-        items: [
-          {
-            text: "Chat",
-            link: "https://zenmux.ai/platform/chat?newChat=true",
-            noIcon: true,
-          },
-          { text: "Image", link: "https://zenmux.ai/platform/image", noIcon: true },
-          { text: "Video", link: "https://zenmux.ai/platform/video", noIcon: true },
-        ],
-      },
-      { text: "Models", link: "https://zenmux.ai/models", noIcon: true },
-      {
-        text: "Analytics",
-        items: [
-          {
-            text: "Models",
-            link: "https://zenmux.ai/analytics/models",
-            noIcon: true,
-          },
-          {
-            text: "Apps",
-            link: "https://zenmux.ai/analytics/apps",
-            noIcon: true,
-          },
-        ],
-      },
-      {
-        text: "Pricing",
-        items: [
-          {
-            text: "Overview",
-            link: "https://zenmux.ai/pricing/overview",
-            noIcon: true,
-          },
-          {
-            text: "Pay As You Go",
-            link: "https://zenmux.ai/pricing/pay-as-you-go",
-            noIcon: true,
-          },
-          {
-            text: "Subscription",
-            link: "https://zenmux.ai/pricing/subscription",
-            noIcon: true,
-          },
-          {
-            text: "Promotions",
-            link: "https://zenmux.ai/pricing/promotions",
-            noIcon: true,
-          },
-        ],
-      },
-      {
-        text: "Developers",
-        items: [
-          { text: "Docs", link: "/", noIcon: true },
-          { text: "Endpoints", link: "javascript:void(0)", noIcon: true },
-          { text: "Blog", link: "https://zenmux.ai/blog", noIcon: true },
-          {
-            text: "Changelog",
-            link: "https://zenmux.ai/changelog",
-            noIcon: true,
-          },
-          {
-            text: "Roadmap & Feedback",
-            link: "https://github.com/orgs/ZenMux/projects/2",
-            noIcon: true,
-          },
-        ],
-      },
-      // Temporarily hidden; uncomment to restore the Enterprise navigation entry.
-      // { text: "Enterprise", link: "https://zenmux.ai/enterprise", noIcon: true },
-      { text: "Campaign", link: "https://zenmux.ai/campaign", noIcon: true },
-      {
-        text: "About Us",
-        items: [
-          {
-            text: "The ZenMux Way",
-            link: "https://zenmux.ai/aboutus",
-            noIcon: true,
-          },
-          {
-            text: "Supports",
-            link: "https://zenmux.ai/supports",
-            noIcon: true,
-          },
-        ],
-      },
-    ],
+    // Home navigation is rendered by the shared SiteNavigation theme slot.
+    nav: [],
     outline: {
       level: [2, 3],
     },
@@ -389,6 +300,7 @@ export default defineLoacaleConfig({
         {
           text: "Integrations",
           items: [
+            { text: "Integration overview", link: "/best-practices/index" },
             {
               text: '<img src="https://cdn.marmot-cloud.com/storage/zenmux/2026/05/18/zBEE8Dm/Property-1CC-Switch.svg" />CC-Switch Integration',
               link: "/best-practices/cc-switch",

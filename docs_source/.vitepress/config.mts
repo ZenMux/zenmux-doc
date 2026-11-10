@@ -1,4 +1,4 @@
-import { defineConfig, type HeadConfig } from "vitepress";
+import { defineConfig, type HeadConfig, type MarkdownRenderer } from "vitepress";
 import container from "markdown-it-container";
 import fs from "node:fs";
 import { groupIconVitePlugin } from "vitepress-plugin-group-icons";
@@ -23,8 +23,9 @@ type DocsPageData = {
 };
 
 type JsonLdObject = Record<string, unknown>;
+type DocsMarkdownTokens = Parameters<NonNullable<MarkdownRenderer["renderer"]["rules"]["fence"]>>[0];
 type DocsSitemapLink = {
-  lang?: string;
+  lang: string;
   hreflang?: string;
   url: string;
 };
@@ -770,7 +771,7 @@ export default defineConfig({
       };
 
       md.use(container, "api-request", {
-        render(tokens, idx) {
+        render(tokens: DocsMarkdownTokens, idx: number) {
           if (tokens[idx].nesting === 1) {
             let tabs = "";
             let checked = "checked";
@@ -821,7 +822,7 @@ export default defineConfig({
       });
 
       md.use(container, "api-response", {
-        render(tokens, idx) {
+        render(tokens: DocsMarkdownTokens, idx: number) {
           if (tokens[idx].nesting === 1) {
             let tabs = "";
             let checked = "checked";

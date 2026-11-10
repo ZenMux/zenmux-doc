@@ -1,5 +1,6 @@
 <template>
   <span class="login-button">
+    <a v-if="user" href="https://zenmux.ai/platform" target="_self" class="docs-header-dashboard">{{ labels.dashboard }}</a>
     <el-button
       v-if="!user && !isLoading"
       type="primary"
@@ -62,10 +63,11 @@
             v-for="item in menuItems"
             :key="item.label"
             class="user-dropdown-item"
+            :divided="item.icon === 'guide'"
             @click="() => handleAction(item.slug)"
           >
             <span class="user-menu-row">
-              <component :is="item.icon" class="user-menu-icon" />
+              <NavigationIcon :name="item.icon" class="user-menu-icon" />
               <span class="user-menu-label">{{ item.label }}</span>
             </span>
           </el-dropdown-item>
@@ -75,7 +77,7 @@
             @click="goLogout"
           >
             <span class="user-menu-row">
-              <ShutdownIcon class="user-menu-icon" />
+              <NavigationIcon name="shutdown" class="user-menu-icon" />
               <span class="user-menu-label">{{ labels.signOut }}</span>
             </span>
           </el-dropdown-item>
@@ -86,7 +88,7 @@
 </template>
 
 <script lang="ts">
-import { computed, defineComponent, ref, type Component } from "vue";
+import { computed, defineComponent, ref } from "vue";
 import "element-plus/theme-chalk/base.css";
 import "element-plus/theme-chalk/dark/css-vars.css";
 import "element-plus/theme-chalk/el-button.css";
@@ -100,28 +102,16 @@ import {
   ElDropdownItem,
 } from "element-plus";
 import MyIcon from "./icon.vue";
-import {
-  Chat as ChatIcon,
-  Costs as CostsIcon,
-  IconKeychain as IconKeychainIcon,
-  IconPay_as_you_go as IconPayAsYouGoIcon,
-  IconSetting_01 as IconSettingIcon,
-  IconSubscriptionWallet as IconSubscriptionWalletIcon,
-  IconVideo as IconVideoIcon,
-  Insurance as InsuranceIcon,
-  Logs as LogsIcon,
-  Shutdown as ShutdownIcon,
-  Usage as UsageIcon,
-} from "./icons";
-import IconBillingIcon from "./icons/IconBilling.vue";
+import NavigationIcon from "./navigation/NavigationIcon.vue";
+import type { AccountIconName } from "./navigation/icons";
 import IconSubscriptionColor from "./icons/IconSubscriptionColor.vue";
-import { inBrowser } from "vitepress";
+import { inBrowser, useData } from "vitepress";
 import { useAuth } from "./composables/use-auth";
 
 interface UserMenuItem {
   label: string;
   slug: string;
-  icon: Component;
+  icon: AccountIconName;
 }
 
 const PLAN_STYLE_CLASSES: Record<string, string> = {
@@ -143,11 +133,12 @@ export default defineComponent({
     ElDropdownMenu,
     ElDropdownItem,
     MyIcon,
-    ShutdownIcon,
+    NavigationIcon,
     IconSubscriptionColor,
   },
   setup() {
     const isCopied = ref(false);
+    const { localeIndex } = useData();
     const { user, isLoading, logout } = useAuth();
     const activeAccount = computed(() => user.value?.activeAccount);
     const activeAvatarUrl = computed(
@@ -178,12 +169,12 @@ export default defineComponent({
       return planKey ? formatPlanLabel(planKey) : "";
     });
     const labels = computed(() => {
-      const isZh =
-        inBrowser &&
-        window.location.pathname.replace(/^\/docs/, "").startsWith("/zh");
+      const isZh = localeIndex.value === "zh";
       return isZh
         ? {
-            login: "登录",
+            login: "免费试用",
+            dashboard: "控制台",
+            guide: "指南",
             signOut: "退出登录",
             chat: "对话",
             video: "视频",
@@ -198,7 +189,9 @@ export default defineComponent({
             settings: "设置",
           }
         : {
-            login: "Login",
+            login: "Try for Free",
+            dashboard: "Dashboard",
+            guide: "Guide",
             signOut: "Sign out",
             chat: "Chat",
             video: "Video",
@@ -216,7 +209,8 @@ export default defineComponent({
 
     const handleClick = () => {
       if (isCopied.value || !inBrowser) return;
-      window.open("https://zenmux.ai/settings/credits", "_blank");
+      const redirect = window.location.href;
+      window.location.assign("https://zenmux.ai/login?redirect=" + encodeURIComponent(redirect));
       isCopied.value = true;
       setTimeout(() => {
         isCopied.value = false;
@@ -228,66 +222,17 @@ export default defineComponent({
     };
 
     const menuItems = computed<UserMenuItem[]>(() => {
-      const items: Array<UserMenuItem & { visible?: boolean }> = [
-        {
-          label: labels.value.chat,
-          slug: "platform/chat",
-          icon: ChatIcon,
-        },
-        {
-          label: labels.value.video,
-          slug: "platform/video",
-          icon: IconVideoIcon,
-          visible: Boolean(user.value?.flags?.internalMember),
-        },
-        {
-          label: labels.value.logs,
-          slug: "platform/logs",
-          icon: LogsIcon,
-        },
-        {
-          label: labels.value.cost,
-          slug: "platform/cost",
-          icon: CostsIcon,
-        },
-        {
-          label: labels.value.usage,
-          slug: "platform/usage",
-          icon: UsageIcon,
-        },
-        {
-          label: labels.value.insurance,
-          slug: "platform/insurance",
-          icon: InsuranceIcon,
-        },
-        {
-          label: labels.value.paygApi,
-          slug: "platform/pay-as-you-go",
-          icon: IconPayAsYouGoIcon,
-        },
-        {
-          label: labels.value.subscriptionApi,
-          slug: "platform/subscription",
-          icon: IconSubscriptionWalletIcon,
-        },
-        {
-          label: labels.value.platformApi,
-          slug: "platform/management",
-          icon: IconKeychainIcon,
-        },
-        {
-          label: labels.value.billing,
-          slug: "platform/billing",
-          icon: IconBillingIcon,
-        },
-        {
-          label: labels.value.settings,
-          slug: "platform/settings",
-          icon: IconSettingIcon,
-        },
+      const organization = activeAccount.value?.type?.toLowerCase() === "organization";
+      const canViewBilling = !organization || activeAccount.value?.role?.toLowerCase() === "admin";
+      const items: UserMenuItem[] = [
+        { label: labels.value.dashboard, slug: "platform", icon: "dashboard" },
       ];
-
-      return items.filter((item) => item.visible !== false);
+      if (canViewBilling) items.push({ label: labels.value.billing, slug: "platform/billing", icon: "billing" });
+      items.push(
+        { label: labels.value.settings, slug: "platform/settings", icon: "settings" },
+        { label: labels.value.guide, slug: "platform/pay-as-you-go?guide=1", icon: "guide" },
+      );
+      return items;
     });
 
     const goSettings = () => {
@@ -318,7 +263,7 @@ export default defineComponent({
 
     const handleAction = (slug: string) => {
       if (inBrowser) {
-        window.open("https://zenmux.ai/" + slug, "_blank");
+        window.location.assign("https://zenmux.ai/" + slug);
       }
     };
 
@@ -372,8 +317,11 @@ export default defineComponent({
 
   button.el-button {
     background-color: #000;
+    color: #fff;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
 
     &:hover {
       background-color: #333;
@@ -382,12 +330,12 @@ export default defineComponent({
 }
 
 .dark .login-button button.el-button {
-  background-color: #f2f2f2;
+  background-color: #ffffffe6;
   border: none;
   color: #000;
 
   &:hover {
-    background-color: #ccc;
+    background-color: #ffffffcc;
   }
 }
 
@@ -412,7 +360,7 @@ export default defineComponent({
   box-sizing: border-box;
   width: 32px;
   height: 32px;
-  border: 0.5px solid var(--vp-c-divider);
+  border: 0.5px solid var(--zm-border-primary);
   border-radius: 50%;
   object-fit: cover;
   display: flex;
@@ -546,11 +494,10 @@ export default defineComponent({
 }
 
 .text-avatar {
-  background: var(--vp-c-gray-3);
-  color: var(--vp-c-text-1);
-  border: 1px solid var(--vp-c-indigo-1);
-  font-size: 16px;
-  font-weight: bold;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+  font-weight: 400;
   object-fit: contain;
 }
 
@@ -568,8 +515,8 @@ export default defineComponent({
 
   .login-button button.el-button {
     min-height: 32px;
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 7px 12px;
+    font-size: 14px;
   }
 
   .user-avatar-trigger {
@@ -656,20 +603,20 @@ export default defineComponent({
 }
 
 .user-menu-icon {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  color: #858585;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #999;
 }
 
 .user-menu-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #333;
+  color: #666;
   font-size: 14px;
   font-weight: 400;
-  line-height: 17px;
+  line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -694,10 +641,10 @@ export default defineComponent({
 }
 
 :global(.docs-user-dropdown-popper .el-dropdown-menu) {
-  min-width: 200px;
-  padding: 4px;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
+  width: 260px;
+  padding: 8px;
+  border: none;
+  border-radius: 16px;
   background: #fff;
   box-shadow:
     0 0 1px rgba(0, 0, 0, 0.17),
@@ -716,7 +663,7 @@ export default defineComponent({
 
 :global(.docs-user-dropdown-popper .el-dropdown-menu__item:hover),
 :global(.docs-user-dropdown-popper .el-dropdown-menu__item:focus) {
-  background: #f5f5f5;
+  background: #f2f2f2;
   color: #333;
 }
 
@@ -730,8 +677,7 @@ export default defineComponent({
 }
 
 :global(.dark .docs-user-dropdown-popper .el-dropdown-menu) {
-  border-color: #3a3a3a;
-  background: #1f1f1f;
+  background: #333;
   box-shadow:
     0 0 1px rgba(0, 0, 0, 0.5),
     0 14px 14px rgba(0, 0, 0, 0.22);
@@ -739,7 +685,7 @@ export default defineComponent({
 
 :global(.dark .docs-user-dropdown-popper .el-dropdown-menu__item:hover),
 :global(.dark .docs-user-dropdown-popper .el-dropdown-menu__item:focus) {
-  background: #2a2a2a;
+  background: var(--zm-bg-primary);
 }
 
 :global(.dark .docs-user-dropdown-popper .el-dropdown-menu__item--divided) {
@@ -747,6 +693,13 @@ export default defineComponent({
 }
 
 :global(.dark .docs-user-dropdown-popper .user-menu-label) {
-  color: #f2f2f2;
+  color: var(--docs-navigation-primary);
+}
+:global(.dark .docs-user-dropdown-popper .user-menu-icon) {
+  color: var(--zm-text-secondary);
+}
+:global(.dark .text-avatar) {
+  background: #333;
+  color: var(--docs-navigation-primary);
 }
 </style>

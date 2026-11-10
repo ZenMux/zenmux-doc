@@ -120,97 +120,8 @@ export default defineLoacaleConfig({
       label: "目录",
       level: [2, 3],
     },
-    nav: [
-      {
-        text: "工作室",
-        items: [
-          {
-            text: "对话",
-            link: "https://zenmux.ai/platform/chat?newChat=true",
-            noIcon: true,
-          },
-          { text: "图片", link: "https://zenmux.ai/platform/image", noIcon: true },
-          { text: "视频", link: "https://zenmux.ai/platform/video", noIcon: true },
-        ],
-      },
-      { text: "模型", link: "https://zenmux.ai/models", noIcon: true },
-      {
-        text: "数据分析",
-        items: [
-          {
-            text: "模型",
-            link: "https://zenmux.ai/analytics/models",
-            noIcon: true,
-          },
-          {
-            text: "应用",
-            link: "https://zenmux.ai/analytics/apps",
-            noIcon: true,
-          },
-        ],
-      },
-      {
-        text: "定价",
-        items: [
-          {
-            text: "概览",
-            link: "https://zenmux.ai/pricing/overview",
-            noIcon: true,
-          },
-          {
-            text: "按量付费",
-            link: "https://zenmux.ai/pricing/pay-as-you-go",
-            noIcon: true,
-          },
-          {
-            text: "订阅",
-            link: "https://zenmux.ai/pricing/subscription",
-            noIcon: true,
-          },
-          {
-            text: "优惠活动",
-            link: "https://zenmux.ai/pricing/promotions",
-            noIcon: true,
-          },
-        ],
-      },
-      {
-        text: "开发者",
-        items: [
-          { text: "文档", link: "/zh/", noIcon: true },
-          { text: "接入点", link: "javascript:void(0)", noIcon: true },
-          { text: "博客", link: "https://zenmux.ai/blog", noIcon: true },
-          {
-            text: "更新日志",
-            link: "https://zenmux.ai/changelog",
-            noIcon: true,
-          },
-          {
-            text: "路线图与反馈",
-            link: "https://github.com/orgs/ZenMux/projects/2",
-            noIcon: true,
-          },
-        ],
-      },
-      // 暂时隐藏企业导航入口，恢复时取消下一行注释。
-      // { text: "企业", link: "https://zenmux.ai/enterprise", noIcon: true },
-      { text: "活动", link: "https://zenmux.ai/campaign", noIcon: true },
-      {
-        text: "关于我们",
-        items: [
-          {
-            text: "ZenMux 之道",
-            link: "https://zenmux.ai/aboutus",
-            noIcon: true,
-          },
-          {
-            text: "支持",
-            link: "https://zenmux.ai/supports",
-            noIcon: true,
-          },
-        ],
-      },
-    ],
+    // Home navigation is rendered by the shared SiteNavigation theme slot.
+    nav: [],
     socialLinks: [
       { icon: "github", link: "https://github.com/ZenMux/zenmux-doc" },
     ],
@@ -397,6 +308,7 @@ export default defineLoacaleConfig({
         {
           text: "最佳实践",
           items: [
+            { text: "集成指南总览", link: "/zh/best-practices/index" },
             {
               text: '<img src="https://cdn.marmot-cloud.com/storage/zenmux/2026/05/18/zBEE8Dm/Property-1CC-Switch.svg" />CC-Switch 接入 ZenMux 指南',
               link: "/zh/best-practices/cc-switch",

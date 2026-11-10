@@ -14,12 +14,15 @@ export interface UserInfo {
     subscription?: boolean
     subscriptionInsider?: boolean
     internalMember?: boolean
+    viewImageStudio?: boolean
+    view_image_studio?: boolean
   }
 }
 
 export interface AccountContext {
   accountId: string
   type: string
+  role?: string
   displayName: string
   avatarUrl: string
   subscriptionPlanKey?: string | null
@@ -29,6 +32,7 @@ export interface AccountContext {
 interface AccountContextPayload {
   accountId?: unknown
   type?: unknown
+  role?: unknown
   displayName?: unknown
   avatarUrl?: unknown
   subscriptionPlanKey?: unknown
@@ -39,6 +43,8 @@ interface UserFlagsPayload {
   subscription?: unknown
   subscriptionInsider?: unknown
   internalMember?: unknown
+  viewImageStudio?: unknown
+  view_image_studio?: unknown
 }
 
 interface UserInfoPayload {
@@ -76,6 +82,7 @@ function normalizeAccount(value: unknown): AccountContext | undefined {
   return {
     accountId: readString(account.accountId),
     type: readString(account.type),
+    role: readString(account.role),
     displayName: readString(account.displayName),
     avatarUrl: readString(account.avatarUrl),
     subscriptionPlanKey: readOptionalString(account.subscriptionPlanKey),
@@ -91,6 +98,8 @@ function normalizeFlags(value: unknown): UserInfo['flags'] {
     subscription: readOptionalBoolean(flags.subscription),
     subscriptionInsider: readOptionalBoolean(flags.subscriptionInsider),
     internalMember: readOptionalBoolean(flags.internalMember),
+    viewImageStudio: readOptionalBoolean(flags.viewImageStudio),
+    view_image_studio: readOptionalBoolean(flags.view_image_studio),
   }
 }
 
@@ -110,37 +119,6 @@ function normalizeUserInfo(value: unknown): UserInfo | null {
   }
 }
 
-function isLocalPreview() {
-  return (
-    inBrowser &&
-    (window.location.hostname === 'localhost' ||
-      window.location.hostname === '127.0.0.1')
-  )
-}
-
-function useLocalPreviewUser() {
-  user.value = {
-    userId: 'local-preview-user',
-    accountId: 'local-preview-account',
-    loginType: 'local',
-    avatarUrl: '',
-    displayName: 'ZenMux',
-    email: 'local-preview@zenmux.ai',
-    activeAccount: {
-      accountId: 'local-preview-account',
-      type: 'person',
-      avatarUrl: '',
-      displayName: 'ZenMux',
-      subscriptionPlanKey: 'pro',
-    },
-    flags: {
-      subscription: true,
-      subscriptionInsider: true,
-      internalMember: true,
-    },
-  }
-}
-
 function fetchUser() {
   if (fetched || !inBrowser) return
   fetched = true
@@ -148,15 +126,9 @@ function fetchUser() {
     .then((res) => {
       if (res.data.success) {
         user.value = normalizeUserInfo(res.data.data)
-      } else if (isLocalPreview()) {
-        useLocalPreviewUser()
       }
     })
-    .catch(() => {
-      if (isLocalPreview()) {
-        useLocalPreviewUser()
-      }
-    })
+    .catch(() => { user.value = null })
     .finally(() => {
       isLoading.value = false
     })

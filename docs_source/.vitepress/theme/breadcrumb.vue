@@ -135,7 +135,7 @@ function findInItems(
     const itemLink = item.link?.replace(/\.html$/, "");
     if (itemLink && path.startsWith(itemLink)) return true;
     if (item.items) {
-      chain.push(item.text);
+      chain.push(item.text ?? "");
       if (findInItems(item.items, path, chain)) return true;
       chain.pop();
     }
