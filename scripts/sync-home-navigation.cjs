@@ -6,7 +6,7 @@ const source = process.argv[2];
 if (!source || !path.isAbsolute(source)) throw new Error('Pass the absolute Home repository path');
 const destination = path.resolve(__dirname, '../docs_source/.vitepress/theme/navigation');
 fs.mkdirSync(destination, {recursive:true});
-for (const file of ['config.ts', 'text.ts']) {
+for (const file of ['config.ts', 'text.ts', 'mobileAccountMenu.ts']) {
   fs.copyFileSync(path.join(source,'src/components/Navigation',file),path.join(destination,file));
 }
 const esbuild = require(path.join(source,'node_modules/esbuild'));
@@ -30,7 +30,7 @@ function findSearchSvg(node) {
 }
 findSearchSvg(header);
 if (!searchSvg) throw new Error('Home header search SVG not found');
-const entry = `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import {navigationIcons} from '${path.join(source,'src/components/Navigation/icons.ts')}'; import {IconMenu,IconDesktop,IconPerformance,IconBilling,IconSetting_03,IconGuide,Shutdown,Web,IconGithub} from '${path.join(source,'src/components/Icons')}'; import {ChevronDown,Sun,Moon} from 'lucide-react'; import {CloseOutlined} from '@ant-design/icons'; export const chromeIcons = Object.fromEntries(Object.entries({menu:IconMenu,chevron:ChevronDown,close:CloseOutlined,light:Sun,dark:Moon,system:IconDesktop}).map(([name,Icon]) => [name,renderToStaticMarkup(React.createElement(Icon,{width:16,height:16}))])); export const accountIcons = Object.fromEntries(Object.entries({dashboard:IconPerformance,billing:IconBilling,settings:IconSetting_03,guide:IconGuide,shutdown:Shutdown}).map(([name,Icon]) => [name,renderToStaticMarkup(React.createElement(Icon,{width:16,height:16}))])); export const headerIcons = {search:renderToStaticMarkup(${searchSvg}),language:renderToStaticMarkup(React.createElement(Web,{width:16,height:16})),github:renderToStaticMarkup(React.createElement(IconGithub,{width:18,height:18}))}; export const icons = Object.fromEntries(Object.entries(navigationIcons).map(([name, Icon]) => [name,renderToStaticMarkup(React.createElement(Icon,{width:16,height:16}))]));`;
+const entry = `import React from 'react'; import {renderToStaticMarkup} from 'react-dom/server'; import * as AccountIcons from '${path.join(source,'src/components/Icons')}'; import {mobileAccountIconNames} from '${path.join(source,'src/components/Navigation/mobileAccountMenu.ts')}'; import {navigationIcons} from '${path.join(source,'src/components/Navigation/icons.ts')}'; import {IconMenu,IconDesktop,IconPerformance,IconBilling,IconSetting_03,IconGuide,Shutdown,Web,IconGithub,Checked} from '${path.join(source,'src/components/Icons')}'; import {IconChevron_up_down} from '${path.join(source,'src/components/Icons/IconChevron_up_down')}'; import {ChevronDown,Sun,Moon} from 'lucide-react'; import {CloseOutlined} from '@ant-design/icons'; export const chromeIcons = Object.fromEntries(Object.entries({menu:IconMenu,chevron:ChevronDown,close:CloseOutlined,light:Sun,dark:Moon,system:IconDesktop}).map(([name,Icon]) => [name,renderToStaticMarkup(React.createElement(Icon,{width:16,height:16}))])); export const mobileAccountIcons = Object.fromEntries(mobileAccountIconNames.map(name => [name,renderToStaticMarkup(React.createElement(AccountIcons[name],{width:16,height:16}))])); export const accountIcons = Object.fromEntries(Object.entries({dashboard:IconPerformance,billing:IconBilling,settings:IconSetting_03,guide:IconGuide,shutdown:Shutdown,switchChevron:IconChevron_up_down,checked:Checked}).map(([name,Icon]) => [name,renderToStaticMarkup(React.createElement(Icon,{width:16,height:16}))])); export const headerIcons = {search:renderToStaticMarkup(${searchSvg}),language:renderToStaticMarkup(React.createElement(Web,{width:16,height:16})),github:renderToStaticMarkup(React.createElement(IconGithub,{width:18,height:18}))}; export const icons = Object.fromEntries(Object.entries(navigationIcons).map(([name, Icon]) => [name,renderToStaticMarkup(React.createElement(Icon,{width:16,height:16}))]));`;
 const bundle = esbuild.buildSync({stdin:{contents:entry,resolveDir:source,sourcefile:'export-navigation-icons.tsx',loader:'tsx'},bundle:true,alias:{'@':path.join(source,'src')},platform:'node',format:'cjs',write:false,tsconfigRaw:{compilerOptions:{jsx:'react'}},logLevel:'silent'});
 const exported = {exports:{}};
 new Function('module','exports','require',bundle.outputFiles[0].text)(exported,exported.exports,require);
@@ -42,12 +42,14 @@ const componentNames = {
     insurance: 'IconInsurance', subscription: 'IconSubscriptionWallet', chat: 'IconChat_studio',
     image: 'IconImage_studio', video: 'IconVideo_studio', quickstart: 'IconQuickstart', docs: 'IconDocs',
     endpoints: 'IconEndpoints', integration: 'IconIntegration', skills: 'IconAgent_regular',
-    blog: 'IconPdf', content: 'IconChangelog', campaign: 'IconCampaign', roadmap: 'IconMap', help: 'IconHelp',
+    blog: 'IconPdf', content: 'IconChangelog', campaign: 'IconCampaign', roadmap: 'IconMap', help: 'IconHelp', icons: 'IconComponent', zenmux: 'Logo_1',
   },
-  account: {dashboard: 'IconPerformance', billing: 'IconBilling', settings: 'IconSetting_03', guide: 'IconGuide', shutdown: 'Shutdown'},
+  account: {dashboard: 'IconPerformance', billing: 'IconBilling', settings: 'IconSetting_03', guide: 'IconGuide', shutdown: 'Shutdown', switchChevron: 'IconChevron_up_down', checked: 'Checked'},
   chrome: {menu: 'IconMenu', chevron: 'IconNavigationChevronDown', close: 'IconNavigationClose', light: 'IconThemeLight', dark: 'IconThemeDark', system: 'IconDesktop'},
   header: {search: 'IconHeaderSearch', language: 'Web', github: 'IconGithub'},
 };
+Object.assign(componentNames.account, Object.fromEntries(Object.keys(exported.exports.mobileAccountIcons).map(name => [name, name])));
+Object.assign(exported.exports.accountIcons, exported.exports.mobileAccountIcons);
 const markupGroups = {
   navigation: exported.exports.icons, account: exported.exports.accountIcons,
   chrome: exported.exports.chromeIcons, header: exported.exports.headerIcons,
@@ -100,8 +102,8 @@ const iconModule = `// Generated by scripts/sync-home-navigation.cjs from Home i
 // Import each Vue component directly; regenerate instead of hand editing.
 import type { Component } from 'vue';
 import type { NavigationIconName } from './config';
-${imports.join('\n')}
-export type AccountIconName = 'dashboard' | 'billing' | 'settings' | 'guide' | 'shutdown';
+${[...new Set(imports)].join('\n')}
+export type AccountIconName = ${Object.keys(componentNames.account).map(name => JSON.stringify(name)).join(' | ')};
 export type ChromeIconName = 'menu' | 'chevron' | 'close' | 'light' | 'dark' | 'system';
 export type HeaderIconName = 'search' | 'language' | 'github';
 ${records.join('\n')}

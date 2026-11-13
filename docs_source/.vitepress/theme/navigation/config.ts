@@ -45,7 +45,9 @@ export type NavigationIconName =
   | 'content'
   | 'campaign'
   | 'roadmap'
-  | 'help';
+  | 'help'
+  | 'icons'
+  | 'zenmux';
 const ROUTES: NavigationRoute[] = [
   {
     id: 'studio',
@@ -227,7 +229,7 @@ const ROUTES: NavigationRoute[] = [
             label: 'integrations',
             description: 'integrationsDescription',
             icon: 'integration',
-            href: '/docs/best-practices/index.html',
+            href: '/docs/best-practices/claude-code.html',
           },
           {
             id: 'agent-skills',
@@ -235,6 +237,13 @@ const ROUTES: NavigationRoute[] = [
             description: 'skillsDescription',
             icon: 'skills',
             href: '/docs/guide/zenmux-skills.html',
+          },
+          {
+            id: 'icons',
+            label: 'icons',
+            icon: 'icons',
+            href: '/icons',
+            access: 'iconLibrary',
           },
         ],
       },
@@ -277,12 +286,14 @@ const ROUTES: NavigationRoute[] = [
             icon: 'help',
             href: '/supports',
           },
+          {
+            id: 'about',
+            label: 'about',
+            icon: 'zenmux',
+            href: '/aboutus',
+          },
         ],
       },
-    ],
-    footer: [
-      { id: 'about', label: 'about', href: '/aboutus' },
-      { id: 'icons', label: 'icons', href: '/icons', access: 'iconLibrary' },
     ],
   },
   { id: 'enterprise', label: 'enterprise', href: '/enterprise' },

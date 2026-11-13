@@ -6,10 +6,10 @@ import { useNavigation } from './use-navigation';
 import NavigationPanel from './NavigationPanel.vue';
 import NavigationEntry from './NavigationEntry.vue';
 import NavigationIcon from './NavigationIcon.vue';
-import { useNavigationTheme } from './use-navigation-theme';
+import LogoText from '../icons/LogoText.vue';
+import IconClose from '../icons/IconClose.vue';
 import { navigationActive, navigationHref, type NavigationRoute } from './config';
 const { routes, locale, route, t } = useNavigation();
-const { theme: themeMode, setTheme } = useNavigationTheme();
 const nav = ref<HTMLElement>();
 const panel = ref<HTMLElement>();
 const content = ref<HTMLElement>();
@@ -39,7 +39,7 @@ async function focusPanel(id: string) {
 }
 async function openMobile() {
   close(); mobileOpen.value = true;
-  await nextTick(); drawer.value?.querySelector<HTMLElement>('button,a')?.focus();
+  await nextTick(); drawer.value?.querySelector<HTMLElement>('.docs-navigation-drawer-header button')?.focus();
 }
 function closeMobile() { mobileOpen.value = false; mobileTrigger.value?.focus(); }
 function onKey(event: KeyboardEvent) {
@@ -134,14 +134,28 @@ onUnmounted(() => {
       </div>
       <div v-if="mobileOpen" class="docs-navigation-backdrop" @click.self="closeMobile">
         <section id="docs-navigation-drawer" ref="drawer" role="dialog" aria-modal="true" :aria-label="t('openNavigation')" class="docs-navigation-drawer">
-          <div class="docs-navigation-drawer-header"><span>{{ t('openNavigation') }}</span><button type="button" :aria-label="t('closeNavigation')" @click="closeMobile"><NavigationIcon name="close" width="16" height="16" /></button></div>
-          <nav :aria-label="t('openNavigation')">
-            <template v-for="item in routes" :key="item.id">
-              <details v-if="item.groups" class="docs-mobile-navigation-group"><summary>{{ t(item.label) }}</summary><NavigationPanel :route="item" :locale="locale" :pathname="route.path" mobile @navigate="closeMobile" /></details>
-              <NavigationEntry v-else :entry="{id:item.id,label:item.label,href:item.href}" :locale="locale" :pathname="route.path" compact @navigate="closeMobile">{{ t(item.label) }}</NavigationEntry>
-            </template>
+          <div class="docs-navigation-drawer-header">
+            <a href="https://zenmux.ai/" aria-label="ZenMux" @click="closeMobile"><LogoText aria-hidden="true" viewBox="0 10 89 20" width="89" height="20" /></a>
+            <button type="button" :aria-label="t('closeNavigation')" @click="closeMobile"><IconClose aria-hidden="true" width="20" height="20" /></button>
+          </div>
+          <nav :aria-label="t('openNavigation')" class="docs-mobile-navigation-list">
+            <div v-for="item in routes" :key="item.id" class="docs-mobile-navigation-group">
+              <details v-if="item.groups">
+                <summary class="docs-mobile-navigation-label">
+                  <span>{{ t(item.label) }}</span>
+                  <NavigationIcon name="chevron" width="14" height="14" stroke-width="2.25" class="docs-mobile-navigation-chevron" />
+                </summary>
+                <div class="docs-mobile-navigation-items">
+                  <NavigationEntry v-for="entry in item.groups.flatMap(group => group.items)" :key="entry.id" :entry="entry" :locale="locale" :pathname="route.path" compact class="docs-mobile-navigation-link" @navigate="closeMobile">
+                    <span>{{ t(entry.label) }}</span>
+                    <span v-if="entry.badge" class="docs-mobile-navigation-badge">{{ entry.badge }}</span>
+                  </NavigationEntry>
+                </div>
+              </details>
+              <NavigationEntry v-else :entry="{id:item.id,label:item.label,href:item.href}" :locale="locale" :pathname="route.path" compact class="docs-mobile-navigation-label" @navigate="closeMobile">{{ t(item.label) }}</NavigationEntry>
+              <div aria-hidden="true" class="docs-mobile-navigation-divider" />
+            </div>
           </nav>
-          <div class="docs-navigation-preferences"><button v-for="theme in ['Light','Dark','System'] as const" :key="theme" type="button" :aria-pressed="themeMode === theme" @click="setTheme(theme)">{{ locale === 'zh-CN' ? {Light:'浅色',Dark:'深色',System:'跟随系统'}[theme] : theme }}</button><a href="/docs/" @click="closeMobile">EN</a><a href="/docs/zh/" @click="closeMobile">中文</a></div>
         </section>
       </div>
     </Teleport>

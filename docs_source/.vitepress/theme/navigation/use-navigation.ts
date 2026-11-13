@@ -10,6 +10,7 @@ export interface NavigationStaticData {
   showVideo: boolean;
   showIcons: boolean;
   allowAllUserSubscription: boolean;
+  showGiftCenter: boolean;
 }
 
 const previewDefaults: NavigationStaticData = {
@@ -17,6 +18,7 @@ const previewDefaults: NavigationStaticData = {
   showVideo: import.meta.env.DEV,
   showIcons: false,
   allowAllUserSubscription: false,
+  showGiftCenter: false,
 };
 const staticData = ref<NavigationStaticData>({ ...previewDefaults });
 let staticDataRequested = false;
@@ -28,6 +30,7 @@ export function readNavigationStaticData(value: unknown): NavigationStaticData {
   if ('showVideo' in value && typeof value.showVideo === 'boolean') result.showVideo = value.showVideo;
   if ('showIcons' in value && typeof value.showIcons === 'boolean') result.showIcons = value.showIcons;
   if ('allowAllUserSubscription' in value && typeof value.allowAllUserSubscription === 'boolean') result.allowAllUserSubscription = value.allowAllUserSubscription;
+  if ('showGiftCenter' in value && typeof value.showGiftCenter === 'boolean') result.showGiftCenter = value.showGiftCenter;
   return result;
 }
 
@@ -45,19 +48,20 @@ export function useNavigation() {
       .catch(() => { /* Keep the same local preview / production fallback as Home. */ });
   });
   const locale = computed(() => localeIndex.value === 'zh' ? 'zh-CN' : 'en-US');
-  const routes = computed(() => {
+  const access = computed(() => {
     const currentUser = user.value;
     const internalMember = currentUser?.flags?.internalMember === true;
     const isOrganization = currentUser?.activeAccount?.type?.toLowerCase() === 'organization';
     const numberId = parseInt(currentUser?.accountId ? currentUser.accountId.replace(/\D/g, '').slice(-2) : '00', 10);
-    return visibleNavigation({
+    return {
       internalMember,
       agents: !!currentUser && !isOrganization && internalMember,
       imageStudio: !!currentUser && (!!currentUser.flags?.viewImageStudio || !!currentUser.flags?.view_image_studio || internalMember || numberId < staticData.value.imageStudioGray),
       video: staticData.value.showVideo || internalMember,
       subscription: !isOrganization && (!currentUser || staticData.value.allowAllUserSubscription || currentUser.flags?.subscription === true),
       iconLibrary: staticData.value.showIcons || internalMember,
-    });
+    };
   });
-  return { user, routes, locale, route, t: (key: Parameters<typeof navigationText>[1]) => navigationText(locale.value, key) };
+  const routes = computed(() => visibleNavigation(access.value));
+  return { user, routes, access, staticData, locale, route, t: (key: Parameters<typeof navigationText>[1]) => navigationText(locale.value, key) };
 }

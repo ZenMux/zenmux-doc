@@ -167,3 +167,78 @@ GitHub 验证：Home/Docs 实际开发页面、Next 实际 HeaderActions 组件�
 发布与兼容：各站点独立发布导航；无需迁移，旧链接及登录流程不变。回退时一并还原所有 CSS 与 JS 断点，避免只改显示阈值导致抽屉残留。没有待确认项。
 
 验证结果：临时 Vitest 的两项 Playwright 回归通过；Home/Next 实际 Header 布局与导航组件夹具共72组、Docs实际开发页面24组，共96组桌面布局均可见且与Logo/操作区无重叠、无横向溢出。Home/Next覆盖中英德与登录前后，Docs覆盖中英文与登录前后；三端的1099/375px抽屉开关、扩窗至1128px关闭共12次转换通过，Studio顶部48px/宽400px、Products宽800px通过。组件夹具模拟账号、静态配置和部分外围组件，Docs仅拦截只读账号/静态配置请求，不代表真实业务页面或登录流程验收。Next完整typecheck和Docs完整严格vue-tsc通过；Home完整源码检查与HEAD基线均4273条历史诊断，新增为0，沿用用户已接受历史错误的提交授权。临时脚本、几何结果和截图位于 /tmp/zenmux-header-width-20261110/；未新增仓库e2e用例。
+
+## 2026-11-12 移动端与窄屏导航
+
+设计来源：Figma usH2fLDKScfZ2r9Q9fkKaA 的移动端区 14016:6785，以 Draw / Draw-展开（14016:8895）收起与展开画板为准。当前会话没有可调用的 Figma MCP 设计数据工具，改为通过已登录浏览器逐层读取布局、颜色、字体属性。
+
+原固定 400px 抽屉包含默认标题、原生三角标记和桌面图标描述卡片，无法还原全宽移动导航。本次只修改 SiteNavigation.vue、navigation.css 与本 SDD；桌面面板、API、入口 URL、权限过滤、文案配置和生成图标保持既有规则。旧画板的 Developers/Pricing/About us 分类不替换现行站点信息架构。
+
+- 面板占满视口宽度、内容滚动；12px 外边距叠加设备安全区。网页不额外绘制浏览器已有的 iPhone 状态栏。
+- 使用已有 LogoText 矢量组件，裁去原 viewBox 的上下透明留白，显示为 89×20px；右侧使用已有 IconClose，关闭按钮点击范围扩展至 44×44px。
+- 标识行高 20px、左右内边距 12px，后接 28px 间距。分类标题采用系统 SF Pro 对应字体栈、14px/17px、700 字重；分类间距 20px，分隔线两侧缩进 12px。
+- 多个分类允许同时展开。收起时标题到分隔线 20px；展开时标题到子项 12px、子项到分隔线 12px。子项采用 15px/18px、400 字重、左右 12px/上下 8px 内边距、6px 圆角、2px 行间距；浅色选中背景 #f5f5f5，暗色沿用主题 token。
+- 移动子菜单展平配置分组，显示文字和现有 Beta 标记；桌面图标、描述、小标题只在桌面面板使用。旧移动面板独立的 Light/Dark/System/语言按钮行不再插入导航画板。
+- 打开后聚焦关闭按钮；关闭、Escape、链接跳转和切回 ≥1100px 桌面布局保留关闭与焦点恢复。关闭后重新打开恢复全部分类收起状态。
+
+发布与回退：随前端代码发布，回退对应文件恢复旧抽屉，无数据迁移或后端兼容性影响。待确认项：无。验证计划：三端真实组件的移动/窄屏尺寸、深浅主题、中英文、权限、展开/关闭/跳转、键盘和桌面断点检查；Next 完整 typecheck，Home 定向 ESLint，Vue SFC 编译和三仓库 diff --check。
+
+验证结果：真实 React/Vue 组件通过 CUA Playwright 在 320/402/768/1099px、深浅主题和中英文下完成 21 组布局测量，三端尺寸、字体、圆角、选中颜色一致且无横向溢出；三个站点的分类键盘展开、焦点边界、滚动锁定与释放、API Endpoints 事件、Escape、重新打开收起、1100px 桌面关闭，以及三端 Docs 链接与 Home 控制台 Subscription API 链接跳转关闭均通过。临时 Vitest 对浏览器采集结果的 29 个验收用例通过。Next 完整 typecheck 和 Docs 导航相关 Vue typecheck 通过；Home 定向 ESLint 通过，完整 TypeScript 检查与 HEAD 基线均为 4467 条已有诊断，无本次新增诊断（本地 TS5.9 工具链检查配置兼容既有 ignoreDeprecations）。未运行生产构建。
+
+2026-11-12 子菜单对齐：移动抽屉此前将配置中的 footer 拼入分组条目，而 PC 面板仅渲染 groups.items，导致 Products 多出 Pricing Overview/Promotions、Resources 多出 About/Icon Library（后者受既有权限控制）。三端移动菜单改为仅展平已经过权限过滤的 groups.items，顺序和 PC 一致；不删除配置、不改链接或权限，Home 控制台 Dashboard 折叠区仍保留其侧栏导航。无 API、数据模型或迁移变化；随前端发布，回退对应移动渲染文件即可恢复。验证：比较权限组合下 PC 与移动入口的 ID、顺序、链接/动作，Next 完整 typecheck、Home 定向 ESLint、Docs Vue 编译和三仓库 diff --check。待确认项：无。
+
+本次对齐验证结果：三端分别覆盖 64 种权限组合，各完成 256 组分类对比，PC 与移动端的入口 ID、顺序、链接和动作一致。Next 完整 typecheck、Home MobileNavigation 定向 ESLint、Docs 桌面与移动 Vue 模板编译、三仓库 diff --check 均通过。未启动或停止开发服务，未执行生产构建。
+
+2026-11-12 Resources 入口恢复：将 Icons 和 The ZenMux Way 从未展示的 Resource footer 移入 updates-support 分组，在 Help & Support 后按 Icons → The ZenMux Way 排列。Icons 保持 iconLibrary 权限及 /icons 链接，映射已有 IconPalette_02；The ZenMux Way 使用已有 Logo 章鱼组件，链接 /aboutus。Home/Next 使用 React 图标组件，Docs 使用对应独立 Vue 组件；无需修改或重新生成图标源文件。PC 和移动端继续使用相同分组与权限过滤，移动端沿用文字列表样式。无 API、数据模型或迁移变化；随前端导航发布，回退 config.ts 与 icons.ts 即可恢复。验证计划：检查三端顺序、权限、URL、图标映射，Next 完整 typecheck、Home 定向 ESLint、Docs 导航类型检查与 diff --check。待确认项：无。
+
+Resources 恢复验证结果：三端各 64 种权限组合的末尾顺序、原有权限、链接、图标映射及入口唯一性通过；Next 完整 typecheck、Docs 导航相关 Vue typecheck、Home config.ts/icons.ts 定向 ESLint 和三仓库 diff --check 通过。未操作开发服务，未执行生产构建。
+
+
+## 2026-11-12 移动端账户菜单（MCP 校对）
+
+设计来源：通过 Figma MCP 的 get_design_context 与 get_metadata 读取 usH2fLDKScfZ2r9Q9fkKaA / 14016:9061（User menu）。画板宽 402px，右侧面板宽 300px；系统状态栏属于浏览器/系统，不在网页中复制。原 Home/Next 将桌面 Dashboard/Billing/Settings/Guide 菜单放进默认 400px Drawer，Docs 使用桌面下拉，均未覆盖该移动端设计。
+
+实现与文件：Home/Next 的 Avatar/UserAvatarMenu 在小于 1100px 时打开 300px 右侧抽屉，移除默认标题和关闭行，遮罩为黑色 60%，顶部直接显示 56px 账户行。menu body 左右 12px，菜单行高 40px、图标 16px、图文间距 8px，保留 safe-area。个人/组织切换在抽屉内部展开，移动端以点击切换，不使用桌面 hover 自动展开。进入桌面断点、Escape、遮罩、菜单跳转和账户详情操作可关闭抽屉；桌面下拉结构保持原逻辑。Docs 使用 login/MobileUserMenu.vue 与 Element Plus Drawer，同步尺寸、分组、暗色主题与中英文；login.vue 的现有会员头像通过插槽复用，设置按钮转到 /platform/settings。
+
+菜单数据与权限：Navigation/mobileAccountMenu.ts 是 Home 维护的纯配置，Next 使用一致副本，Docs 的 sync-home-navigation.cjs 同步配置与对应独立 Vue 图标组件。按 Studio → Usage/Cost/Insurance/Logs → API/账单/Hub/Settings → Sign Out 排列。订阅 API 对个人账户展示；组织普通成员不展示账单或成员管理，组织管理员按既有条件展示成员和 Enterprise Hub；图像、视频、Agents、Friends/Campus Hub、Rewards 继续使用现有账户标志和静态开关，未启用账户不展示控制台入口。不会将设计稿示例中的 Campus Hub 强制显示给全员。生成的图标通过已有 React 组件转成 Vue，未新增手绘 SVG。
+
+Docs 账户切换：use-auth.ts 从 /api/user/info 逐字段读取 accounts、activeAccountId、inWhiteList 及 Hub 权限标志，扩展原来的安全 reader。切换使用现有 POST /api/organization/context/switch，继续使用 axios 的凭证和 ctoken 拦截器；成功后发送既有 ZENMUX_ACCOUNT_CONTEXT_CHANGED 存储事件并刷新文档页，失败保留抽屉并提示重试。无后端 API、数据表或数据迁移变化。
+
+验证计划：三端配置和权限组合对比；真实组件夹具的 300px 宽度、40px 行高、16px 图标、个人/组织管理员/普通成员、深浅主题、中英文、账户切换面板、Escape、桌面断点关闭；Next 完整 typecheck、Home 定向 ESLint、Docs Vue 类型检查与三仓库 diff --check。未启动/停止开发服务，不执行生产构建；真实业务页面由用户手动验收。发布时随各站前端代码上线，回退账户菜单组件、配置和 Docs reader 即可恢复原交互。待确认项：无。
+
+本次校对验证结果：三端菜单纯配置的 4,096 种权限组合一致；Home/Next 真实组件夹具覆盖中英文、深浅主题和三类账户，共 24 组；Docs 同样覆盖 12 组。300px 面板、40px 行高、16px 图标、权限、账户切换展开/收起、Escape 和桌面断点关闭均通过。Next 完整 typecheck、Home 定向 ESLint、Docs 导航和登录 Vue 类型检查与三仓库 diff --check 通过。Home 安装的 TypeScript 为 5.9.3，原 tsconfig 的 ignoreDeprecations=6.0 与缺少 baseUrl 导致标准命令先报配置错误；用 CLI 兼容选项检查全量源码，保留其他历史诊断，仅将本次交互涉及的 window.setTimeout ref 明确为浏览器 number 类型。临时验证代码和截图位于 /tmp/zenmux-mobile-avatar-20261112，不写入仓库 e2e。
+
+本节在本仓库涉及以下文件（另更新本 SDD）：
+
+- `docs_source/.vitepress/theme/login.vue`
+- `docs_source/.vitepress/theme/login/MobileUserMenu.vue`
+- `docs_source/.vitepress/theme/composables/use-auth.ts`
+- `docs_source/.vitepress/theme/navigation/use-navigation.ts`
+- `docs_source/.vitepress/theme/navigation/mobileAccountMenu.ts`
+- `docs_source/.vitepress/theme/navigation/icons.ts`
+- `scripts/sync-home-navigation.cjs`
+- `docs_source/.vitepress/theme/icons/Chat.vue`
+- `docs_source/.vitepress/theme/icons/Checked.vue`
+- `docs_source/.vitepress/theme/icons/Costs.vue`
+- `docs_source/.vitepress/theme/icons/IconDashboard.vue`
+- `docs_source/.vitepress/theme/icons/IconKeychain.vue`
+- `docs_source/.vitepress/theme/icons/IconPay_as_you_go.vue`
+- `docs_source/.vitepress/theme/icons/IconSetting_01.vue`
+- `docs_source/.vitepress/theme/icons/IconUser_group.vue`
+- `docs_source/.vitepress/theme/icons/IconVideo.vue`
+- `docs_source/.vitepress/theme/icons/Logs.vue`
+- `docs_source/.vitepress/theme/icons/Usage.vue`
+- `docs_source/.vitepress/theme/icons/IconBusiness.vue`
+- `docs_source/.vitepress/theme/icons/IconChevron_up_down.vue`
+- `docs_source/.vitepress/theme/icons/IconGiftcard.vue`
+
+补充验证：移动端账户切换面板不会触发桌面的 2 秒 hover 关闭；Docs reader 能排除无效账户条目和非布尔权限标志，当前账户不发切换请求，切换成功才发布账户事件并刷新，拒绝和异常响应保留当前上下文。Home 全量兼容检查仍有 690 条其他诊断，Avatar 与新增移动菜单配置诊断为 0，未修改 tsconfig。
+
+
+2026-11-12 Resources Icons 调整：Icons 移到左侧 Developers 分组末尾、紧跟 Agent Skills；右侧 Updates & Support 仍以 The ZenMux Way 收尾。Icons 保留 iconLibrary 权限和 /icons 地址，改用图标库 icon-component（四个圆角菱形）。Home/Next 的 IconComponent.tsx 与 barrel 导出由现有 load-icons.ts 生成，Docs 的 sync-home-navigation.cjs 映射同一图形并生成独立 IconComponent.vue。PC/移动端继续共用配置；移动端保留现有纯文字列表。无 API、数据模型和交互流程变化；随各站点前端发布，回退导航配置与图标映射即可恢复。验证：三端入口位置、唯一性、权限、地址和图形一致性，Next 完整 typecheck、Home 定向 ESLint、Docs 导航 Vue typecheck、diff --check。待确认项：无。
+
+Icons 调整验证结果：三端 64 种权限组合一致，入口字段与修改前一致；Home/Next 实际导航组件渲染确认 Icons 位于左列，React/Vue 图形路径相同。Next 完整 typecheck、Home 定向 ESLint、Docs 导航 Vue typecheck 和三仓库 diff --check 均通过。未操作开发服务，未执行生产构建。
+
+2026-11-12 The ZenMux Way 图标校对：导航 zenmux 映射改为图标库已有 Logo_1（圆头章鱼），Home/Next 复用现有 React 组件，Docs 同步生成独立 Logo_1.vue；保持入口位置、链接、权限及 16px 渲染尺寸。
+
+2026-11-13 提交前验证：使用临时 vue-tsc 配置检查 Docs 全部 286 个 TS/MTS/Vue 源文件（含 279 个 VitePress 文件）；复用已安装 Vite/nprogress 类型、在临时目录安装 markdown-it-container 类型，使用 ES2022 lib，严格类型检查通过。未修改仓库依赖、开发服务或生产产物。

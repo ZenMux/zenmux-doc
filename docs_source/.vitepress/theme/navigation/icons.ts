@@ -20,11 +20,27 @@ import IconChangelog from '../icons/IconChangelog.vue';
 import IconCampaign from '../icons/IconCampaign.vue';
 import IconMap from '../icons/IconMap.vue';
 import IconHelp from '../icons/IconHelp.vue';
+import IconComponent from '../icons/IconComponent.vue';
+import Logo_1 from '../icons/Logo_1.vue';
 import IconPerformance from '../icons/IconPerformance.vue';
 import IconBilling from '../icons/IconBilling.vue';
 import IconSetting_03 from '../icons/IconSetting_03.vue';
 import IconGuide from '../icons/IconGuide.vue';
 import Shutdown from '../icons/Shutdown.vue';
+import IconChevron_up_down from '../icons/IconChevron_up_down.vue';
+import Checked from '../icons/Checked.vue';
+import Chat from '../icons/Chat.vue';
+import IconVideo from '../icons/IconVideo.vue';
+import Usage from '../icons/Usage.vue';
+import Costs from '../icons/Costs.vue';
+import Logs from '../icons/Logs.vue';
+import IconPay_as_you_go from '../icons/IconPay_as_you_go.vue';
+import IconKeychain from '../icons/IconKeychain.vue';
+import IconUser_group from '../icons/IconUser_group.vue';
+import IconBusiness from '../icons/IconBusiness.vue';
+import IconDashboard from '../icons/IconDashboard.vue';
+import IconGiftcard from '../icons/IconGiftcard.vue';
+import IconSetting_01 from '../icons/IconSetting_01.vue';
 import IconMenu from '../icons/IconMenu.vue';
 import IconNavigationChevronDown from '../icons/IconNavigationChevronDown.vue';
 import IconNavigationClose from '../icons/IconNavigationClose.vue';
@@ -34,7 +50,7 @@ import IconDesktop from '../icons/IconDesktop.vue';
 import IconHeaderSearch from '../icons/IconHeaderSearch.vue';
 import Web from '../icons/Web.vue';
 import IconGithub from '../icons/IconGithub.vue';
-export type AccountIconName = 'dashboard' | 'billing' | 'settings' | 'guide' | 'shutdown';
+export type AccountIconName = "dashboard" | "billing" | "settings" | "guide" | "shutdown" | "switchChevron" | "checked" | "Chat" | "IconImage_studio" | "IconVideo" | "IconAgent" | "Usage" | "Costs" | "IconInsurance" | "Logs" | "IconPay_as_you_go" | "IconSubscriptionWallet" | "IconKeychain" | "IconBilling" | "IconUser_group" | "IconBusiness" | "IconDashboard" | "IconGiftcard" | "IconSetting_01";
 export type ChromeIconName = 'menu' | 'chevron' | 'close' | 'light' | 'dark' | 'system';
 export type HeaderIconName = 'search' | 'language' | 'github';
 export const navigationIcons: Record<NavigationIconName, Component> = {
@@ -56,6 +72,8 @@ export const navigationIcons: Record<NavigationIconName, Component> = {
   campaign: IconCampaign,
   roadmap: IconMap,
   help: IconHelp,
+  icons: IconComponent,
+  zenmux: Logo_1,
 };
 export const accountIcons: Record<AccountIconName, Component> = {
   dashboard: IconPerformance,
@@ -63,6 +81,25 @@ export const accountIcons: Record<AccountIconName, Component> = {
   settings: IconSetting_03,
   guide: IconGuide,
   shutdown: Shutdown,
+  switchChevron: IconChevron_up_down,
+  checked: Checked,
+  Chat: Chat,
+  IconImage_studio: IconImage_studio,
+  IconVideo: IconVideo,
+  IconAgent: IconAgent,
+  Usage: Usage,
+  Costs: Costs,
+  IconInsurance: IconInsurance,
+  Logs: Logs,
+  IconPay_as_you_go: IconPay_as_you_go,
+  IconSubscriptionWallet: IconSubscriptionWallet,
+  IconKeychain: IconKeychain,
+  IconBilling: IconBilling,
+  IconUser_group: IconUser_group,
+  IconBusiness: IconBusiness,
+  IconDashboard: IconDashboard,
+  IconGiftcard: IconGiftcard,
+  IconSetting_01: IconSetting_01,
 };
 export const chromeIcons: Record<ChromeIconName, Component> = {
   menu: IconMenu,

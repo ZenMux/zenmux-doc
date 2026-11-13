@@ -17,8 +17,42 @@
     >
       <el-icon-loading />
     </my-icon>
+    <button v-else-if="user" type="button" class="docs-mobile-user-trigger" :aria-label="labels.account"
+      :aria-expanded="mobileDrawerOpen" @click="mobileDrawerOpen = true">
+          <span class="user-avatar-wrap mobile-user-avatar-wrap">
+            <img
+              v-if="activeAvatarUrl"
+              :src="getAvatarUrl(activeAvatarUrl)"
+              :alt="activeDisplayName ? `${activeDisplayName} avatar` : 'avatar'"
+              class="user-avatar"
+            />
+            <span v-else class="user-avatar text-avatar">
+              {{ activeDisplayName ? activeDisplayName.charAt(0).toUpperCase() : "" }}
+            </span>
+            <span v-if="membershipPlanKey" class="avatar-membership-ring-clip" aria-hidden="true">
+              <span
+                class="avatar-membership-ring"
+                :class="membershipPlanClass"
+              />
+            </span>
+            <span
+              v-if="membershipPlanKey"
+              class="membership-plan-tag"
+              :aria-label="`${membershipPlanLabel} member`"
+            >
+              <span class="membership-plan-icon-wrap">
+                <span class="membership-plan-icon-background" />
+                <IconSubscriptionColor class="membership-plan-icon" />
+              </span>
+              <span class="membership-plan-label" :class="membershipPlanClass">
+                {{ membershipPlanLabel }}
+              </span>
+            </span>
+          </span>
+    </button>
     <el-dropdown
-      v-else-if="user"
+      v-if="user && !isLoading"
+      class="docs-desktop-user-menu"
       trigger="hover"
       placement="bottom-end"
       popper-class="docs-user-dropdown-popper"
@@ -84,6 +118,40 @@
         </el-dropdown-menu>
       </template>
     </el-dropdown>
+    <MobileUserMenu v-if="user" :open="mobileDrawerOpen" @close="mobileDrawerOpen = false">
+      <template #avatar>
+          <span class="user-avatar-wrap mobile-user-avatar-wrap">
+            <img
+              v-if="activeAvatarUrl"
+              :src="getAvatarUrl(activeAvatarUrl)"
+              :alt="activeDisplayName ? `${activeDisplayName} avatar` : 'avatar'"
+              class="user-avatar"
+            />
+            <span v-else class="user-avatar text-avatar">
+              {{ activeDisplayName ? activeDisplayName.charAt(0).toUpperCase() : "" }}
+            </span>
+            <span v-if="membershipPlanKey" class="avatar-membership-ring-clip" aria-hidden="true">
+              <span
+                class="avatar-membership-ring"
+                :class="membershipPlanClass"
+              />
+            </span>
+            <span
+              v-if="membershipPlanKey"
+              class="membership-plan-tag"
+              :aria-label="`${membershipPlanLabel} member`"
+            >
+              <span class="membership-plan-icon-wrap">
+                <span class="membership-plan-icon-background" />
+                <IconSubscriptionColor class="membership-plan-icon" />
+              </span>
+              <span class="membership-plan-label" :class="membershipPlanClass">
+                {{ membershipPlanLabel }}
+              </span>
+            </span>
+          </span>
+      </template>
+    </MobileUserMenu>
   </span>
 </template>
 
@@ -102,6 +170,7 @@ import {
   ElDropdownItem,
 } from "element-plus";
 import MyIcon from "./icon.vue";
+import MobileUserMenu from "./login/MobileUserMenu.vue";
 import NavigationIcon from "./navigation/NavigationIcon.vue";
 import type { AccountIconName } from "./navigation/icons";
 import IconSubscriptionColor from "./icons/IconSubscriptionColor.vue";
@@ -133,11 +202,13 @@ export default defineComponent({
     ElDropdownMenu,
     ElDropdownItem,
     MyIcon,
+    MobileUserMenu,
     NavigationIcon,
     IconSubscriptionColor,
   },
   setup() {
     const isCopied = ref(false);
+    const mobileDrawerOpen = ref(false);
     const { localeIndex } = useData();
     const { user, isLoading, logout } = useAuth();
     const activeAccount = computed(() => user.value?.activeAccount);
@@ -172,6 +243,7 @@ export default defineComponent({
       const isZh = localeIndex.value === "zh";
       return isZh
         ? {
+            account: "账户",
             login: "免费试用",
             dashboard: "控制台",
             guide: "指南",
@@ -189,6 +261,7 @@ export default defineComponent({
             settings: "设置",
           }
         : {
+            account: "Account",
             login: "Try for Free",
             dashboard: "Dashboard",
             guide: "Guide",
@@ -280,6 +353,7 @@ export default defineComponent({
 
     return {
       user,
+      mobileDrawerOpen,
       isCopied,
       handleClick,
       goLogout,
@@ -702,4 +776,15 @@ export default defineComponent({
   background: #333;
   color: var(--docs-navigation-primary);
 }
+.docs-mobile-user-trigger { display: flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; }
+.docs-desktop-user-menu { display: none; }
+@media (min-width: 1100px) {
+  .docs-mobile-user-trigger { display: none; }
+  .docs-desktop-user-menu { display: inline-flex; }
+}
+.mobile-user-avatar-wrap { width: 40px; height: 40px; flex-basis: 40px; }
+.mobile-user-avatar-wrap .user-avatar { position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; }
+.mobile-user-avatar-wrap .avatar-membership-ring-clip, .mobile-user-avatar-wrap .avatar-membership-ring { width: 36px; height: 36px; }
+.mobile-user-avatar-wrap .avatar-membership-ring { border-width: 1.5px; }
+.mobile-user-avatar-wrap .membership-plan-tag { bottom: 2px; transform: translateX(-50%); }
 </style>
