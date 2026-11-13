@@ -792,6 +792,30 @@ const TEXT = {
     'Anleitungen finden und Hilfe erhalten',
     'Encontre guias e obtenha ajuda',
   ],
+  iconsDescription: [
+    'Explore the ZenMux icon library.',
+    '浏览 ZenMux 图标库。',
+    '瀏覽 ZenMux 圖示庫。',
+    'ZenMux のアイコンライブラリを見る。',
+    'ZenMux 아이콘 라이브러리를 살펴보세요.',
+    'Откройте библиотеку иконок ZenMux.',
+    'Explora la biblioteca de iconos de ZenMux.',
+    'Explorez la bibliothèque d’icônes ZenMux.',
+    'Die ZenMux-Icon-Bibliothek entdecken.',
+    'Explore a biblioteca de ícones do ZenMux.',
+  ],
+  aboutDescription: [
+    'Discover the principles behind ZenMux.',
+    '了解 ZenMux 的理念与原则。',
+    '了解 ZenMux 的理念與原則。',
+    'ZenMux の理念と原則を知る。',
+    'ZenMux의 철학과 원칙을 알아보세요.',
+    'Узнайте о принципах ZenMux.',
+    'Descubre los principios de ZenMux.',
+    'Découvrez les principes de ZenMux.',
+    'Die Grundsätze von ZenMux kennenlernen.',
+    'Conheça os princípios do ZenMux.',
+  ],
 };
 export type NavigationTextKey = keyof typeof TEXT;
 export function navigationText(locale: string, key: NavigationTextKey): string {

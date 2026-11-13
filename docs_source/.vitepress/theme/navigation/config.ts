@@ -241,6 +241,7 @@ const ROUTES: NavigationRoute[] = [
           {
             id: 'icons',
             label: 'icons',
+            description: 'iconsDescription',
             icon: 'icons',
             href: '/icons',
             access: 'iconLibrary',
@@ -289,6 +290,7 @@ const ROUTES: NavigationRoute[] = [
           {
             id: 'about',
             label: 'about',
+            description: 'aboutDescription',
             icon: 'zenmux',
             href: '/aboutus',
           },
