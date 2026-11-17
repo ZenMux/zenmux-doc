@@ -7,13 +7,13 @@
 .docs-navigation-trigger:hover, .docs-navigation-trigger--active { color: var(--docs-navigation-primary); }
 .docs-navigation-chevron { transition: transform .15s; }
 .docs-navigation-chevron--open { transform: rotate(180deg); }
-.docs-navigation-floating { position: fixed; z-index: 1100; overflow: hidden; box-sizing: border-box; border: .5px solid var(--zm-border-primary); border-radius: 16px; background: var(--zm-bg-primary); transition: left 450ms cubic-bezier(.25,.8,.25,1), top 450ms cubic-bezier(.25,.8,.25,1), width 450ms cubic-bezier(.25,.8,.25,1), height 450ms cubic-bezier(.25,.8,.25,1); }
+.docs-navigation-floating { position: fixed; z-index: 1100; overflow: hidden; box-sizing: border-box; border: .5px solid var(--zm-border-primary); border-radius: 16px; background: var(--zm-bg-primary); transition: left 450ms cubic-bezier(.25,.8,.25,1), top 450ms cubic-bezier(.25,.8,.25,1), width 450ms cubic-bezier(.25,.8,.25,1), height 450ms cubic-bezier(.25,.8,.25,1); box-shadow: 0 0 1px rgba(0, 0, 0, 0.17), 0 14px 14px rgba(0, 0, 0, 0.05); }
 .docs-navigation-floating--instant { transition: none; }
-.docs-navigation-panel--shared { border: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+.docs-navigation-panel--shared { border: 0 !important; border-radius: 0 !important; overflow: visible !important; box-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { .docs-navigation-floating, .docs-navigation-chevron { transition: none; } }
-.docs-navigation-panel { overflow: hidden; border-radius: 16px; border: .5px solid var(--zm-border-primary); background: var(--zm-bg-primary); color: var(--docs-navigation-foreground); }
+.docs-navigation-panel { overflow: hidden; border-radius: 16px; border: .5px solid var(--zm-border-primary); background: var(--zm-bg-primary); color: var(--docs-navigation-foreground); box-shadow: 0 0 1px rgba(0, 0, 0, 0.17), 0 14px 14px rgba(0, 0, 0, 0.05); }
 .docs-navigation-columns { display: flex; }
-.docs-navigation-column { flex: 1; min-width: 0; padding: 12px; }
+.docs-navigation-column { flex: 1; min-width: 0; padding: 8px; }
 .docs-navigation-column + .docs-navigation-column { border-left: .5px solid var(--zm-border-primary); }
 .docs-navigation-group-title { margin-bottom: 10px; padding: 0 16px; font-size: 12px; font-weight: 400; line-height: 14px; color: var(--docs-navigation-description); }
 .docs-navigation-items { display: flex; flex-direction: column; gap: 4px; }
