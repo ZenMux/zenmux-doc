@@ -1,5 +1,5 @@
 <template>
-  <span class="login-button">
+  <span class="login-button" :class="{ 'with-notification-space': user && staticData.showNotification }">
     <a v-if="user" href="https://zenmux.ai/platform" target="_self" class="docs-header-dashboard">{{ labels.dashboard }}</a>
     <el-button
       v-if="!user && !isLoading"
@@ -176,6 +176,7 @@ import type { AccountIconName } from "./navigation/icons";
 import IconSubscriptionColor from "./icons/IconSubscriptionColor.vue";
 import { inBrowser, useData } from "vitepress";
 import { useAuth } from "./composables/use-auth";
+import { useNavigation } from "./navigation/use-navigation";
 
 interface UserMenuItem {
   label: string;
@@ -211,6 +212,7 @@ export default defineComponent({
     const mobileDrawerOpen = ref(false);
     const { localeIndex } = useData();
     const { user, isLoading, logout } = useAuth();
+    const { staticData } = useNavigation();
     const activeAccount = computed(() => user.value?.activeAccount);
     const activeAvatarUrl = computed(
       () => activeAccount.value?.avatarUrl || user.value?.avatarUrl || "",
@@ -353,6 +355,7 @@ export default defineComponent({
 
     return {
       user,
+      staticData,
       mobileDrawerOpen,
       isCopied,
       handleClick,
@@ -414,8 +417,8 @@ export default defineComponent({
 }
 
 .user-avatar-trigger {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   margin-left: 10px;
   display: flex;
   align-items: center;
@@ -594,8 +597,6 @@ export default defineComponent({
   }
 
   .user-avatar-trigger {
-    width: 40px;
-    height: 40px;
     margin-left: 0;
     outline: none;
   }

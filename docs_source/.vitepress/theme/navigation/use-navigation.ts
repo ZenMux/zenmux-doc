@@ -11,6 +11,7 @@ export interface NavigationStaticData {
   showIcons: boolean;
   allowAllUserSubscription: boolean;
   showGiftCenter: boolean;
+  showNotification: boolean;
 }
 
 const previewDefaults: NavigationStaticData = {
@@ -19,6 +20,7 @@ const previewDefaults: NavigationStaticData = {
   showIcons: false,
   allowAllUserSubscription: false,
   showGiftCenter: false,
+  showNotification: typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname),
 };
 const staticData = ref<NavigationStaticData>({ ...previewDefaults });
 let staticDataRequested = false;
@@ -31,6 +33,7 @@ export function readNavigationStaticData(value: unknown): NavigationStaticData {
   if ('showIcons' in value && typeof value.showIcons === 'boolean') result.showIcons = value.showIcons;
   if ('allowAllUserSubscription' in value && typeof value.allowAllUserSubscription === 'boolean') result.allowAllUserSubscription = value.allowAllUserSubscription;
   if ('showGiftCenter' in value && typeof value.showGiftCenter === 'boolean') result.showGiftCenter = value.showGiftCenter;
+  if ('showNotification' in value && typeof value.showNotification === 'boolean') result.showNotification = value.showNotification;
   return result;
 }
 
