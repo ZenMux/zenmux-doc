@@ -7,7 +7,7 @@ canonical-url: "https://zenmux.ai/"
 "og:site_name": ZenMux
 "og:title": ZenMux - AI Model Aggregation Platform
 "og:description": >-
-  ZenMux provides unified API access to hundreds of AI models, with intelligent routing,
+  ZenMux provides unified API access to hundreds of AI models, with provider routing,
   automatic failover, and AI output quality assurance.
 "og:image":
   type: url
@@ -53,7 +53,6 @@ For more information about ZenMux, please visit our [Introduction page](/about/i
 ### Advanced Usage
 
 - [Provider Routing](/guide/advanced/provider-routing) - Provider routing mechanism
-- [Model Routing](/guide/advanced/model-routing) - Intelligent model routing mechanism
 - [Fallback Models](/guide/advanced/fallback) - Fallback model mechanism
 - [Streaming](/guide/advanced/streaming) - Real-time streaming responses
 - [Multimodal](/guide/advanced/multimodal) - Text, image, and audio processing

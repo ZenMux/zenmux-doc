@@ -51,7 +51,6 @@ Studio-Chat 主要由四个区域组成：
 - 按热度/排序规则切换排序
 - 按输出能力筛选：全部、文本、图片
 - 查看模型详情卡片，包括上下文长度、输入/输出模态、价格、Provider、可用状态等
-- 选择普通模型或自动路由模型
 
 模型名称旁会显示当前 Provider。切换模型后，Studio-Chat 会重新计算该模型支持的文件类型、输出类型和 Skills。
 
@@ -255,7 +254,6 @@ PK 模式用于同时比较多个模型的回答。
 - Anthropic Messages
 - Gemini / Vertex AI
 - Imagen / Images
-- 自动路由模型调用示例
 
 弹窗底部可以复制代码，也可以跳转到 Pay As You Go 页面创建 API Key。
 

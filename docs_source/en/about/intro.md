@@ -19,7 +19,7 @@ Our core philosophy is developer friendliness. Beyond a unified API interface fo
 Core advantages of the platform:
 
 - Native dual-protocol support: Fully compatible with both OpenAI and Anthropic protocol standards; seamlessly integrates with mainstream tools like Claude Code
-- Intelligent routing with insurance: Automatically selects the optimal model and provides insurance-backed quality guarantees
+- Model insurance: Coverage for issues with model output quality
 - Enterprise-grade services: High capacity reserves, automatic failover, and global edge acceleration
 
 ### Product Name Meaning
@@ -27,11 +27,11 @@ Core advantages of the platform:
 ZenMux is a portmanteau of Zen and Mux (Multiplexer):
 
 ::: tip Meaning of Zen
-Reflects the product’s core philosophy: simplifying complex, multi-model selection, risk management, and API invocation into a minimalist experience of “one API, one SDK, one platform” through intelligent automation. It also provides an insurance backstop to alleviate concerns about hallucinations and other issues when using AI.
+Use one API and one SDK to access multiple models and manage risk on one platform. Model insurance helps address concerns about hallucinations and other output quality issues.
 :::
 
 ::: tip Meaning of Mux (Multiplexer)
-Represents the product’s core capability: aggregating multiple AI model providers (OpenAI, Anthropic, Google, DeepSeek, etc.) and using intelligent routing to pick the model best suited to the current task from many choices.
+ZenMux brings together AI model providers such as OpenAI, Anthropic, Google, and DeepSeek. You specify the model in your request; [provider routing](/guide/advanced/provider-routing) determines which provider serves it.
 :::
 
 ::: tip Product Philosophy
@@ -93,23 +93,6 @@ Insurance features:
 - Continuous improvement: Build a product data flywheel from insurance payout data to continually enhance AI performance
 
 This innovative service not only protects your costs but also helps you accumulate valuable optimization data.
-
-### Intelligent Model Routing
-
-If you want the optimal balance between model quality and usage cost, ZenMux’s intelligent routing is the ideal choice.
-
-::: tip Automated Best-Choice Selection
-The system analyzes the request content and task characteristics to automatically choose the most suitable model, ensuring strong results while minimizing costs.
-:::
-
-Advantages of intelligent routing:
-
-- Balance of quality and cost: Automatically optimizes between high-performance and cost-effective models
-- Task-aware selection: Deep analysis of requests to match the best-fitting model capabilities
-- Continuous learning: Routing strategies improve over time based on historical data
-- Transparent and controllable: Detailed routing decision logs with support for custom routing rules
-
-With intelligent routing, you can enjoy a “cheap yet effective” experience without manually selecting models.
 
 ### Developer-Friendly Observability
 

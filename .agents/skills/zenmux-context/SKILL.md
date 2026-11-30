@@ -10,9 +10,9 @@ description: >-
   CLI, opencode, Cherry Studio, Obsidian, Sider, Open-WebUI, Dify, and GitHub
   Copilot. Trigger on "ZenMux docs", "ZenMux API", "how to use ZenMux",
   "models", "pricing", "ZenMux 怎么用", "文档", "快速开始", "API 参考",
-  "模型路由", "供应商路由", "订阅", "按量计费", "接入", "配置". Also use when
+  "供应商路由", "订阅", "按量计费", "接入", "配置". Also use when
   ZenMux is the project context and the user asks about LLM API aggregation,
-  model routing, or provider fallback.
+  provider routing, or model fallback.
 ---
 
 # zenmux-context
@@ -57,7 +57,6 @@ Based on the user's question, select 1-4 of the most relevant files to read. Use
 | Getting started | quickstart, getting started, 快速开始, 入门, how to start | `guide/quickstart.md` |
 | Models & providers | models, providers, supported models, 模型, 供应商 | `about/models-and-providers.md` |
 | Provider routing | provider routing, 供应商路由 | `guide/advanced/provider-routing.md` |
-| Model routing | model routing, 模型路由 | `guide/advanced/model-routing.md` |
 | Fallback | fallback, failover, 兜底 | `guide/advanced/fallback.md` |
 | Streaming | streaming, SSE, 流式 | `guide/advanced/streaming.md` |
 | Multimodal | multimodal, vision, image input, 多模态 | `guide/advanced/multimodal.md` |

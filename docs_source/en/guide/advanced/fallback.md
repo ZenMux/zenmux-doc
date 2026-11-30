@@ -10,7 +10,7 @@ head:
 
 # Fallback Mechanism
 
-Model fallback is ZenMux’s fault-tolerance safeguard. When the primary model or routing strategy fails, the system automatically switches to a backup model to continue processing the request. This ensures your application consistently receives responses and minimizes the risk of service interruptions.
+When a request to the primary model meets the fallback conditions, ZenMux retries it using the backup model you configured.
 
 ::: tip High Availability Assurance
 The fallback mechanism acts like a safety net, ensuring your application continues to operate even in abnormal conditions such as model failures, quota limits, or network fluctuations.
@@ -22,7 +22,7 @@ In production environments, model services may encounter various unexpected issu
 
 - Model service failures: Upstream APIs may be temporarily unavailable or time out
 - Performance fluctuations: High model load can lead to slow or failed responses
-- Routing failures: All candidate models selected by intelligent routing are unavailable
+- Provider unavailability: None of the specified providers can serve the primary model
 
 Fallback provides a reliable backup plan to ensure your application remains available.
 
@@ -110,62 +110,6 @@ print(f"Answer: {response.choices[0].message.content}")
 
 :::
 
-### Using with Intelligent Routing
-
-The fallback mechanism can be used with intelligent routing. If all candidate models selected by routing fail, the system automatically switches to the fallback model:
-
-::: code-group
-
-```json [cURL Request]
-{
-  "model": "zenmux/auto",
-  "model_routing_config": {
-    "available_models": ["anthropic/claude-4-sonnet", "openai/gpt-5"],
-    "preference": "balanced"
-  },
-  "provider": {
-    // [!code highlight]
-    "fallback": "google/gemini-2.5-flash-lite" // [!code highlight]
-  }, // [!code highlight]
-  "messages": [
-    {
-      "role": "user",
-      "content": "Explain what quantum computing is"
-    }
-  ]
-}
-```
-
-```python [Python SDK]
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="https://zenmux.ai/api/v1",
-    api_key="<your ZENMUX_API_KEY>"
-)
-
-response = client.chat.completions.create(
-    model="zenmux/auto",
-    extra_body={
-        "model_routing_config": {
-            "available_models": [
-                "anthropic/claude-4-sonnet",
-                "openai/gpt-5"
-            ],
-            "preference": "balanced"
-        },
-        "provider": {  # [!code highlight]
-            "fallback": "google/gemini-2.5-flash-lite"  # [!code highlight]
-        }  # [!code highlight]
-    },
-    messages=[
-        {"role": "user", "content": "Explain what quantum computing is"}
-    ]
-)
-```
-
-:::
-
 ### Using with Provider Routing
 
 The fallback mechanism can be used with provider routing. If all specified providers fail, the system automatically switches to the fallback model:
@@ -178,10 +122,10 @@ The fallback mechanism can be used with provider routing. If all specified provi
   "provider": { // [!code highlight]
     "routing": { // [!code highlight]
       "type": "order", // [!code highlight]
-      "providers": { // [!code highlight]
+      "providers": [ // [!code highlight]
         "anthropic/anthropic_endpoint", // [!code highlight]
         "google-vertex/VertexAIAnthropic" // [!code highlight]
-      } // [!code highlight]
+      ] // [!code highlight]
     }, // [!code highlight]
     "fallback": "google/gemini-2.5-flash-lite" // [!code highlight]
   }, // [!code highlight]
@@ -235,11 +179,11 @@ The system triggers the fallback mechanism in the following cases:
 3. Rate limiting: Request frequency limit reached for the model service (Rate limit reached)
 4. Model not found: Invalid model identifier (404 error)
 5. Temporary service failure: Primary model service temporarily unavailable (Primary model service temporarily down)
-6. Routing completely failed: All candidate models in intelligent routing are unavailable
+6. Provider routing failed: None of the specified providers can serve the primary model
 
 ::: details Fallback Execution Flow
 
-1. Primary model request: Attempt using the specified primary model or the model selected by routing
+1. Primary model request: Send the request to the primary model
 2. Error detection: Monitor whether the request meets fallback conditions
 3. Automatic switch: Immediately switch to the fallback model when conditions are met
 4. Retry request: Reissue the request to the fallback model with the same parameters
@@ -325,7 +269,6 @@ If fallback triggers too frequently, consider:
 
 - Verifying the primary model’s API key configuration
 - Evaluating the primary model’s quota and rate limit settings
-- Adjusting the candidate model pool for intelligent routing
 - Contacting technical support to troubleshoot potential issues
 
 :::

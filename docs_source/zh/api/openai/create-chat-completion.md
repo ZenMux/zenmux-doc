@@ -314,7 +314,7 @@ messages 里的每个元素表示一条对话消息，每条消息由 role 和 c
 
 ### model `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
-此次推理调用的模型 ID，格式为 &lt;供应商&gt;/&lt;模型名称&gt;，如 openai/gpt-5，可以从各模型的详情页获得。
+此次请求使用的模型 ID，例如 `openai/gpt-5`。请从[模型列表](https://zenmux.ai/models)中复制所选模型的完整 ID。
 
 ### max_completion_tokens `integer or null` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
 
@@ -475,58 +475,6 @@ Nucleus sampling（核采样）参数：只从累积概率质量前 `top_p` 的 
 优先使用主路由选出的提供商
 若失败，则转而使用指定的备用提供商
 若主 + 备用都失败，则返回错误
-
-### model_routing_config `object` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
-
-用于配置当前请求在**同一提供商内部不同模型之间**的选择与路由策略（如在 `gpt-4o`、`gpt-4-turbo`、`claude-3-5-sonnet` 之间如何选用）。
-
-如果不配置，则使用项目或 SDK 的默认模型选择策略（例如默认模型、默认任务类型映射等）。
-
-#### available_models `array` <span style="color: #FA6062; font-weight: 400">\*</span>
-
-可参与路由或备选的**模型名称列表**。
-
-#### preference `string` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
-
-首选模型名称。
-
-#### task_info `object` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
-
-任务元信息，用于**根据任务类型和复杂度**决定具体模型或参数。
-
-内部字段如下：
-
-##### task_type `string` <span style="color: #FA6062; font-weight: 400">\*</span>
-
-任务类型，用于表达当前请求的用途，以便于路由或自动选择参数。
-
-- 支持值示例：
-  - `"chat"` —— 对话类任务（多轮对话、助手问答）
-  - `"completion"` —— 通用文本生成/补全
-  - `"embedding"` —— 向量化/语义嵌入
-- 用途：
-  - 可据此为不同任务类型设置不同的默认模型或限额策略
-  - 也可与 `complexity` 联动，决定是否启用更强模型
-
-##### complexity `string` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
-
-任务复杂度，用于刻画请求的难度或重要程度。
-
-- 支持值：
-  - `"low"` —— 简单任务（短回答、简单改写等）
-  - `"medium"` —— 中等复杂度（一般问答、基础代码、常规分析）
-  - `"high"` —— 高复杂度（长文档分析、复杂编程、大规模推理）
-- 用途：
-  - 可以根据复杂度选择不同档位的模型（如低复杂度选便宜模型，高复杂度选能力更强的模型）
-  - 也可用于控制超时时间、重试策略等
-
-##### additional_properties `object` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
-
-任务相关的扩展字段，键值对形式，自由扩展。
-
-#### additional_properties `object` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
-
-模型路由配置本身的扩展字段，用于在标准结构之外，附加额外的控制信息。
 
 ### reasoning `object` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
 
