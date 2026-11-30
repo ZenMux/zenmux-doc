@@ -123,9 +123,18 @@
 .VPNavBar .login-button .user-avatar-trigger { margin-left: 0; }
 @media (min-width: 768px) { .VPNavBar .wrapper { padding: 0 24px !important; } }
 @media (min-width: 1100px) {
-  .VPNavBar .container > .title { margin-right: 24px; }
+  /* Home leaves the same gutter on either side of the flexible menu column. */
+  .VPNavBar { --docs-menu-gutter: 16px; }
+  .VPNavBar .container > .title { margin-right: var(--docs-menu-gutter); }
+  .VPNavBar .VPNavBarTitle .title { border-bottom-width: 0; }
   .VPNavBar .content-body { justify-content: flex-end; }
-  .docs-site-navigation { display: flex; flex: 1; justify-content: center; margin-left: 0; margin-right: 16px; }
+  .docs-site-navigation { display: flex; flex: 1; min-width: 0; justify-content: center; margin-left: 0; margin-right: calc(var(--docs-menu-gutter) - 8px); }
+  /* Home's 32px bell, its 20px trailing margin and one 8px action gap. */
+  .VPNavBar .content-body > .login-button.with-notification-space { margin-inline-start: 60px !important; }
+  .docs-header-dashboard { border-width: 1px; font-weight: 400; line-height: 20px; }
+}
+@media (min-width: 1280px) {
+  .VPNavBar { --docs-menu-gutter: 24px; }
 }
 @media (min-width: 1440px) {
   .VPNavBar .container > .title { margin-right: 0; }
