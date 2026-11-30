@@ -51,7 +51,6 @@ Click the model name to open the model selector. The selector supports:
 - Sorting by popularity or custom rules
 - Filtering by output type: All, Text, Image
 - Viewing model detail cards with context length, input/output modalities, pricing, provider, availability, and more
-- Choosing between standard models and auto-routing models
 
 The current provider is shown next to the model name. After switching models, Studio-Chat recalculates the supported file types, output types, and available Skills.
 
@@ -255,7 +254,6 @@ The dialog shows copyable call examples based on the current model and protocol,
 - Anthropic Messages
 - Gemini / Vertex AI
 - Imagen / Images
-- Auto-routing model examples
 
 At the bottom, you can copy the code or navigate to the Pay As You Go page to create an API key.
 

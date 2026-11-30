@@ -36,6 +36,10 @@ import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import "./style.css";
 import "./custom.css";
+import "./navigation/navigation.css";
+import SiteNavigation from "./navigation/SiteNavigation.vue";
+import HeaderTheme from "./navigation/HeaderTheme.vue";
+import HeaderIcons from "./navigation/HeaderIcons.vue";
 
 const Login = defineAsyncComponent(() => import("./login.vue"));
 const EndpointDrawer = defineAsyncComponent(
@@ -322,9 +326,10 @@ export default {
         h(ClientOnly, null, {
           default: () => h(DocTabs, { variant: "sidebar" }),
         }),
+      "nav-bar-content-before": () => h(SiteNavigation),
       "nav-bar-content-after": () =>
         h(ClientOnly, null, {
-          default: () => [h(Login), h(EndpointDrawer)],
+          default: () => [h(HeaderIcons), h(HeaderTheme), h(Login), h(EndpointDrawer)],
         }),
     });
   },

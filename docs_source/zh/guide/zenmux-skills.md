@@ -115,7 +115,7 @@ Agent 列表会持续扩充，最新名单以执行 `npx skills add ZenMux/skill
 
 | Skill                                                  | 一句话介绍                                            | 典型触发语                  |
 | ------------------------------------------------------ | ----------------------------------------------------- | --------------------------- |
-| [**zenmux-context**](#zenmux-context-文档助手)         | 基于最新 ZenMux 官方文档回答问题                      | "ZenMux 怎么做模型路由？"   |
+| [**zenmux-context**](#zenmux-context-文档助手)         | 基于最新 ZenMux 官方文档回答问题                      | "如何为同一个模型指定供应商？"   |
 | [**zenmux-setup**](#zenmux-setup-接入配置助手)         | 手把手引导工具接入 ZenMux                             | "帮我把 Cursor 接入 ZenMux" |
 | [**zenmux-usage**](#zenmux-usage-用量查询助手)         | 查账户用量、余额、订阅、单次成本                      | "我还剩多少 Flow？"         |
 | [**zenmux-feedback**](#zenmux-feedback-反馈提交助手)   | 用对话提交 GitHub Issue                               | "我想给 ZenMux 提个 Bug"    |
@@ -127,12 +127,12 @@ Agent 列表会持续扩充，最新名单以执行 `npx skills add ZenMux/skill
 
 **做什么**：基于 **ZenMux 最新的官方文档**回答问题，并在回答中附上文档出处。支持中英文。
 
-**什么时候触发**：你询问 ZenMux 任何与产品、API、配置、模型路由、供应商路由、订阅制、按量计费、多模态、工具调用、可观测性、最佳实践相关的问题时，Agent 会自动调用它。
+**什么时候触发**：你询问 ZenMux 任何与产品、API、配置、供应商路由、订阅制、按量计费、多模态、工具调用、可观测性、最佳实践相关的问题时，Agent 会自动调用它。
 
 **示例对话**：
 
 ```text
-你：ZenMux 的模型路由和供应商路由有什么区别？
+你：主模型失败时，如何让 ZenMux 改用我指定的兜底模型？
 Agent：[拉取最新文档后作答，附出处链接]
 
 你：/zenmux-context 介绍一下 Prompt Caching

@@ -181,7 +181,7 @@ fetch('https://zenmux.ai/api/v1/chat/completions', {
 
 :::
 
-::: info Model routing
+::: info Choosing a model and provider
   If the `model` parameter is omitted, the user or payer's default is used.
   Otherwise, remember to select a value for `model` from the [supported
   models](https://zenmux.ai/models) or [API](/api/openai/openai-list-models), and include the organization

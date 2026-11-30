@@ -115,7 +115,7 @@ The list of supported Agents keeps growing. For the most up-to-date roster, run 
 
 | Skill                                                              | In one sentence                                                      | Example trigger                         |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------- | --------------------------------------- |
-| [**zenmux-context**](#zenmux-context-documentation-assistant)      | Answers questions based on the latest ZenMux docs                    | "How does ZenMux handle model routing?" |
+| [**zenmux-context**](#zenmux-context-documentation-assistant)      | Answers questions based on the latest ZenMux docs                    | "How do I choose a provider for a model?" |
 | [**zenmux-setup**](#zenmux-setup-integration-helper)               | Walks you through connecting a tool to ZenMux                        | "Help me connect Cursor to ZenMux"      |
 | [**zenmux-usage**](#zenmux-usage-usage-query-helper)               | Queries usage, balance, subscription, and cost                       | "How much Flow do I have left?"         |
 | [**zenmux-feedback**](#zenmux-feedback-feedback-submission-helper) | Files GitHub Issues through conversation                             | "I want to report a bug to ZenMux"      |
@@ -127,12 +127,12 @@ The list of supported Agents keeps growing. For the most up-to-date roster, run 
 
 **What it does**: Answers your questions based on the **latest ZenMux official documentation** and cites its sources. Supports both English and Chinese.
 
-**When it triggers**: Any time you ask about ZenMux — product features, APIs, configuration, model routing, provider routing, subscription plans, pay-as-you-go, multimodal, tool calling, observability, best practices, and more — the Agent invokes it automatically.
+**When it triggers**: Any time you ask about ZenMux — product features, APIs, configuration, provider routing, subscription plans, pay-as-you-go, multimodal, tool calling, observability, best practices, and more — the Agent invokes it automatically.
 
 **Example conversation**:
 
 ```text
-You: What's the difference between model routing and provider routing on ZenMux?
+You: How can I use a specific fallback model if my primary model fails?
 Agent: [pulls the latest docs and answers with source links]
 
 You: /zenmux-context Explain prompt caching

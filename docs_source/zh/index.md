@@ -7,7 +7,7 @@ canonical-url: "https://zenmux.ai/"
 "og:site_name": ZenMux
 "og:title": ZenMux - AI 模型聚合平台
 "og:description": >-
-  ZenMux 提供数百种 AI 模型的统一 API 访问,具备智能路由、
+  ZenMux 提供数百种 AI 模型的统一 API 访问，支持供应商路由、
   自动故障转移和 AI 输出质量保险。
 "og:image":
   type: url
@@ -52,7 +52,6 @@ head:
 ### 高级调用
 
 - [供应商路由](/zh/guide/advanced/provider-routing) - 供应商路由机制
-- [模型路由](/zh/guide/advanced/model-routing) - 模型智能路由机制
 - [兜底模型](/zh/guide/advanced/fallback) - 兜底模型机制
 - [流式](/zh/guide/advanced/streaming) - 实时流式响应
 - [多模态](/zh/guide/advanced/multimodal) - 文本、图像和音频处理

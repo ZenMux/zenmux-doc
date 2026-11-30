@@ -331,7 +331,7 @@ A message used to return the execution result of an external tool (function) cal
 
 ### model `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
-The model ID for this inference request, in the format `<provider>/<model_name>`, e.g. openai/gpt-5. You can find it on each model’s detail page.
+The model ID for this request, for example `openai/gpt-5`. Copy the full ID of your chosen model from the [model catalog](https://zenmux.ai/models).
 
 ### max_completion_tokens `integer or null` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
 
@@ -492,58 +492,6 @@ Failover strategy. When the currently selected provider fails (e.g., timeout, in
 Use the provider selected by the primary routing policy first  
 If it fails, switch to the specified fallback provider  
 If both primary + fallback fail, return an error
-
-### model_routing_config `object` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
-
-Used to configure selection and routing across different models **within the same provider** for this request (e.g., how to choose among `gpt-4o`, `gpt-4-turbo`, `claude-3-5-sonnet`).
-
-If not specified, the project or SDK default model selection strategy is used (e.g., default model, default task-type mapping, etc.).
-
-#### available_models `array` <span style="color: #FA6062; font-weight: 400">\*</span>
-
-A list of **model names** available for routing or as candidates.
-
-#### preference `string` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
-
-Preferred model name.
-
-#### task_info `object` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
-
-Task metadata used to decide the specific model or parameters **based on task type and complexity**.
-
-Fields:
-
-##### task_type `string` <span style="color: #FA6062; font-weight: 400">\*</span>
-
-Task type, expressing what the request is for, to support routing or automatic parameter selection.
-
-- Example supported values:
-  - `"chat"` — conversational tasks (multi-turn chat, assistant Q&A)
-  - `"completion"` — general text generation/completion
-  - `"embedding"` — vectorization/semantic embedding
-- Purpose:
-  - Set different default models or quota policies by task type
-  - Work with `complexity` to decide whether to use stronger models
-
-##### complexity `string` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
-
-Task complexity, describing the difficulty or importance of the request.
-
-- Supported values:
-  - `"low"` — simple tasks (short answers, simple rewrites)
-  - `"medium"` — moderate complexity (general Q&A, basic code, routine analysis)
-  - `"high"` — high complexity (long-document analysis, complex programming, large-scale reasoning)
-- Purpose:
-  - Choose models at different tiers based on complexity (e.g., cheaper models for low complexity; stronger models for high complexity)
-  - Also used to control timeouts, retry strategies, etc.
-
-##### additional_properties `object` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
-
-Task-related extension fields, as free-form key-value pairs.
-
-#### additional_properties `object` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
-
-Extension fields for the model routing configuration itself, used to attach extra control information beyond the standard structure.
 
 ### reasoning `object` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
 

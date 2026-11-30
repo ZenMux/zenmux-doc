@@ -10,7 +10,7 @@ head:
 
 # 模型兜底机制
 
-模型兜底（Fallback）是 ZenMux 的容错保障机制，当主要模型或路由策略失败时，自动切换到备用模型继续处理请求。这确保您的应用始终能够获得响应，最大程度降低服务中断的风险。
+模型兜底（Fallback）指主模型请求失败且满足兜底条件时，ZenMux 改用您配置的备用模型重试请求。
 
 ::: tip 高可用性保障
 兜底机制像安全网一样，确保即使在模型故障、配额限制或网络波动等异常情况下，您的应用依然能够正常运行。
@@ -22,7 +22,7 @@ head:
 
 - **模型服务故障**：上游 API 临时不可用或响应超时
 - **性能波动**：模型负载过高导致响应缓慢或失败
-- **路由失败**：智能路由选择的所有候选模型都不可用
+- **供应商不可用**：为主模型指定的供应商均无法处理请求
 
 兜底机制通过提供可靠的备用方案，确保您的应用始终保持可用性。
 
@@ -110,62 +110,6 @@ print(f"回答: {response.choices[0].message.content}")
 
 :::
 
-### 与智能路由配合使用
-
-兜底机制可以与智能路由配合使用，当路由选择的所有候选模型都失败时，自动切换到兜底模型：
-
-::: code-group
-
-```json [cURL 请求]
-{
-  "model": "zenmux/auto",
-  "model_routing_config": {
-    "available_models": ["anthropic/claude-4-sonnet", "openai/gpt-5"],
-    "preference": "balanced"
-  },
-  "provider": {
-    // [!code highlight]
-    "fallback": "google/gemini-2.5-flash-lite" // [!code highlight]
-  }, // [!code highlight]
-  "messages": [
-    {
-      "role": "user",
-      "content": "解释一下什么是量子计算"
-    }
-  ]
-}
-```
-
-```python [Python SDK]
-from openai import OpenAI
-
-client = OpenAI(
-    base_url="https://zenmux.ai/api/v1",
-    api_key="<你的 ZENMUX_API_KEY>"
-)
-
-response = client.chat.completions.create(
-    model="zenmux/auto",
-    extra_body={
-        "model_routing_config": {
-            "available_models": [
-                "anthropic/claude-4-sonnet",
-                "openai/gpt-5"
-            ],
-            "preference": "balanced"
-        },
-        "provider": {  # [!code highlight]
-            "fallback": "google/gemini-2.5-flash-lite"  # [!code highlight]
-        }  # [!code highlight]
-    },
-    messages=[
-        {"role": "user", "content": "解释一下什么是量子计算"}
-    ]
-)
-```
-
-:::
-
 ### 与供应商路由配合使用
 
 兜底机制可以与供应商路由配合使用，当指定的供应商列表都失败时，自动切换到兜底模型：
@@ -235,11 +179,11 @@ response = client.chat.completions.create(
 3. **速率限制**：达到模型服务的请求频率限制（Rate limit reached）
 4. **模型不存在**：请求的模型标识符无效（404 错误）
 5. **服务临时故障**：主模型服务暂时不可用（Primary model service temporarily down）
-6. **路由全部失败**：智能路由的所有候选模型均不可用
+6. **供应商路由失败**：为主模型指定的供应商均无法处理请求
 
 ::: details 兜底执行流程
 
-1. **主模型请求**：首先尝试使用指定的主模型或路由选择的模型
+1. **主模型请求**：首先尝试使用主模型处理请求
 2. **错误检测**：监控请求是否触发兜底条件
 3. **自动切换**：满足条件时立即切换到兜底模型
 4. **重试请求**：使用相同的参数向兜底模型发起请求
@@ -325,7 +269,6 @@ if response.model != "anthropic/claude-sonnet-4":
 
 - 检查主模型的 API 密钥配置是否正确
 - 评估主模型的配额和速率限制设置
-- 考虑调整智能路由的候选模型池
 - 联系技术支持排查潜在问题
 
 :::
