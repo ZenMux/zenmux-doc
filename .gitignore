@@ -5,7 +5,6 @@ docs_source/.vitepress/cache
 docs_source/.vitepress/dist
 docs_source/.vitepress/cache
 /docs/*
-!/docs/sdd/
 
 .DS_Store
 
