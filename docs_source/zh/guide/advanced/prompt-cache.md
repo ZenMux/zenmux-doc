@@ -112,6 +112,82 @@ Anthropic Claude 和 Qwen 系列模型可以通过特定参数显式指定缓存
 
 ---
 
+### Claude 自动缓存(`X-ZenMux-Prompt-Cache`)
+
+通过 **OpenAI Chat Completions** 或 **Responses** API 调用 Claude 模型时,ZenMux 可以自动为请求添加缓存断点,无需自己添加 `cache_control` 即可使用提示词缓存。
+
+::: warning 默认关闭
+自动缓存**默认关闭**。如需开启,请在请求中添加请求头 `X-ZenMux-Prompt-Cache: on`(不区分大小写)。不带该请求头时,ZenMux 不会添加任何缓存标记。
+:::
+
+开启后,ZenMux 会在请求顶层添加 `cache_control: {"type": "ephemeral"}`(有效期 5 分钟),系统会自动缓存最长的可复用前缀。注意:
+
+- 仅对通过 OpenAI Chat Completions 或 Responses API 调用的 Claude 模型生效。Anthropic Messages API(`/api/anthropic`)的请求不受影响,请在其中使用 `cache_control`。
+- 如果请求中已经包含 `cache_control`(无论在 `system`、`tools` 还是 `messages` 中),ZenMux 不会做任何修改。
+- 上文的最小缓存长度和缓存写入计费规则同样适用。
+
+::: code-group
+
+```python [OpenAI Python SDK (Chat Completions)]
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://zenmux.ai/api/v1",
+    api_key="<你的 ZENMUX_API_KEY>",
+)
+
+response = client.chat.completions.create(
+    model="anthropic/claude-sonnet-4.5",
+    messages=[
+        {"role": "system", "content": "<较长且稳定的系统提示词>"},
+        {"role": "user", "content": "分析《傲慢与偏见》的主要主题。"}
+    ],
+    extra_headers={"X-ZenMux-Prompt-Cache": "on"} # 开启自动缓存 # [!code highlight]
+)
+
+print(response.choices[0].message.content)
+```
+
+```python [OpenAI Python SDK (Responses)]
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://zenmux.ai/api/v1",
+    api_key="<你的 ZENMUX_API_KEY>",
+)
+
+response = client.responses.create(
+    model="anthropic/claude-sonnet-4.5",
+    instructions="<较长且稳定的系统提示词>",
+    input="分析《傲慢与偏见》的主要主题。",
+    extra_headers={"X-ZenMux-Prompt-Cache": "on"} # 开启自动缓存 # [!code highlight]
+)
+
+print(response.output_text)
+```
+
+```bash [cURL]
+curl https://zenmux.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $ZENMUX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-ZenMux-Prompt-Cache: on" \
+  -d '{
+    "model": "anthropic/claude-sonnet-4.5",
+    "messages": [
+      {"role": "system", "content": "<较长且稳定的系统提示词>"},
+      {"role": "user", "content": "分析《傲慢与偏见》的主要主题。"}
+    ]
+  }'
+```
+
+:::
+
+::: tip 适用场景
+希望改动最少就用上缓存时(例如所用的 SDK 或框架不方便添加 `cache_control`),可以使用 `X-ZenMux-Prompt-Cache: on`。如需更精细的控制(多个断点、1 小时有效期),请按下文的方法显式标记 `cache_control`。
+:::
+
+---
+
 ### 使用方法
 
 #### 基础用法: 缓存系统提示词

@@ -112,6 +112,82 @@ Each request can define a maximum of **4 cache breakpoints**.
 
 ---
 
+### Automatic Caching for Claude (`X-ZenMux-Prompt-Cache`)
+
+When you call Claude models through the **OpenAI Chat Completions** or **Responses** API, ZenMux can add a cache breakpoint for you, so you get prompt caching without adding `cache_control` yourself.
+
+::: warning Off by Default
+Automatic caching is **disabled by default**. To enable it, send the request header `X-ZenMux-Prompt-Cache: on` (case-insensitive). Without this header, ZenMux does not add any cache marker.
+:::
+
+When enabled, ZenMux adds a top-level `cache_control: {"type": "ephemeral"}` (5-minute TTL) to the request, and the system automatically caches the longest reusable prefix. Note:
+
+- It applies only to Claude models called via the OpenAI Chat Completions or Responses API. Requests to the Anthropic Messages API (`/api/anthropic`) are not affected; use `cache_control` there.
+- If your request already contains `cache_control` anywhere (in `system`, `tools` or `messages`), ZenMux leaves it unchanged and adds nothing.
+- The minimum cache length and cache write pricing above still apply.
+
+::: code-group
+
+```python [OpenAI Python SDK (Chat Completions)]
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://zenmux.ai/api/v1",
+    api_key="<your_ZENMUX_API_KEY>",
+)
+
+response = client.chat.completions.create(
+    model="anthropic/claude-sonnet-4.5",
+    messages=[
+        {"role": "system", "content": "<Long, stable system prompt>"},
+        {"role": "user", "content": "Analyze the main themes of Pride and Prejudice."}
+    ],
+    extra_headers={"X-ZenMux-Prompt-Cache": "on"} # Enable automatic caching # [!code highlight]
+)
+
+print(response.choices[0].message.content)
+```
+
+```python [OpenAI Python SDK (Responses)]
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://zenmux.ai/api/v1",
+    api_key="<your_ZENMUX_API_KEY>",
+)
+
+response = client.responses.create(
+    model="anthropic/claude-sonnet-4.5",
+    instructions="<Long, stable system prompt>",
+    input="Analyze the main themes of Pride and Prejudice.",
+    extra_headers={"X-ZenMux-Prompt-Cache": "on"} # Enable automatic caching # [!code highlight]
+)
+
+print(response.output_text)
+```
+
+```bash [cURL]
+curl https://zenmux.ai/api/v1/chat/completions \
+  -H "Authorization: Bearer $ZENMUX_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "X-ZenMux-Prompt-Cache: on" \
+  -d '{
+    "model": "anthropic/claude-sonnet-4.5",
+    "messages": [
+      {"role": "system", "content": "<Long, stable system prompt>"},
+      {"role": "user", "content": "Analyze the main themes of Pride and Prejudice."}
+    ]
+  }'
+```
+
+:::
+
+::: tip When to Use It
+Use `X-ZenMux-Prompt-Cache: on` when you want caching with minimal changes, for example when you can't easily add `cache_control` blocks from your SDK or framework. For fine-grained control (multiple breakpoints, 1-hour TTL), mark `cache_control` explicitly as shown below.
+:::
+
+---
+
 ### Usage Methods
 
 #### Basic Usage: Caching System Prompts
