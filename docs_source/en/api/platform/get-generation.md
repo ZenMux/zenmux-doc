@@ -30,15 +30,6 @@ The Get generation endpoint is used to retrieve generation details, such as usag
 This endpoint supports retrieving generation details for all API protocols, including OpenAI Chat Completions, OpenAI Responses, Anthropic, and Vertex AI.
 :::
 
-::: warning Subscription Plan Limitations
-This endpoint only supports billing queries for **Pay As You Go** API keys. If you call this endpoint with a subscription-plan API key (prefixed with `sk-ss-v1-`), billing-related fields (such as `usage`, `ratingResponses`, etc.) will not be returned.
-
-To retrieve billing information, please use a Pay As You Go API key. See:
-
-- [Pay As You Go Guide](../../guide/pay-as-you-go.md)
-- [Subscription Guide](../../guide/subscription.md)
-:::
-
 ## Metering and Billing Information
 
 ### Metering (Token Usage)
@@ -65,19 +56,20 @@ We’re improving and upgrading our billing architecture to enable synchronous b
 **Header parameters:**
 
 ```http
-Authorization: Bearer <ZENMUX_API_KEY>
+Authorization: Bearer <ZENMUX_MANAGEMENT_API_KEY>
 ```
 
 - **Name**: `Authorization`
 - **Format**: `Bearer <API_KEY>`
-- **Description**: Your ZenMux API key
-  - **Pay As You Go API key**: supports querying full metering and billing information
-  - **Subscription API key** (prefixed with `sk-ss-v1-`): supports metering only; billing information is not supported
+- **Description**: A Management API Key created with your personal account in the [ZenMux Console](https://zenmux.ai/platform/management)
 
-::: info Get an API key
+::: warning Management API Key required
+This endpoint only accepts Management API Keys. Standard API Keys are not supported.
+:::
 
-- Pay As You Go API key: create one in the [ZenMux Console](https://zenmux.ai/platform/pay-as-you-go)
-- Subscription API key: create one in the [Subscription Management](https://zenmux.ai/platform/subscription)
+::: info Get a Management API Key
+
+Create one in the [ZenMux Console](https://zenmux.ai/platform/management).
 :::
 
 ### generate_id `string` <span style="color: #FA6062; font-weight: 400">&#42;</span>
@@ -173,7 +165,7 @@ Whether this is the final retry.
 
 ```cURL
 curl https://zenmux.ai/api/v1/management/generation?id=<generation_id> \
-  -H "Authorization: Bearer $ZENMUX_API_KEY"
+  -H "Authorization: Bearer $ZENMUX_MANAGEMENT_API_KEY"
 ```
 
 :::

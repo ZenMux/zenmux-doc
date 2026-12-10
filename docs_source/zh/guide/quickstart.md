@@ -410,7 +410,7 @@ GET https://zenmux.ai/api/v1/management/generation?id=<generation_id>
 
 ```bash
 curl https://zenmux.ai/api/v1/management/generation?id=gen_01abc123def456 \
-  -H "Authorization: Bearer $ZENMUX_API_KEY"
+  -H "Authorization: Bearer $ZENMUX_MANAGEMENT_API_KEY"
 ```
 
 返回示例（部分字段）：

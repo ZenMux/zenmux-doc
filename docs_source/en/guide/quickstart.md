@@ -417,7 +417,7 @@ Each API call returns a `generation_id`. Use that ID to query the full details o
 
 ```bash
 curl https://zenmux.ai/api/v1/management/generation?id=gen_01abc123def456 \
-  -H "Authorization: Bearer $ZENMUX_API_KEY"
+  -H "Authorization: Bearer $ZENMUX_MANAGEMENT_API_KEY"
 ```
 
 Example response (partial):

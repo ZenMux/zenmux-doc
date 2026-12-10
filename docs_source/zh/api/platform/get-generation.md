@@ -30,15 +30,6 @@ Get generation 接口用于查询生成信息，如用量和费用等。
 本接口支持查询所有 API 协议的生成信息，包括 OpenAI Chat Completions、OpenAI Responses、Anthropic 和 Vertex AI 协议。
 :::
 
-::: warning 订阅制限制
-本接口仅支持 **Pay As You Go（按量付费）** 的 API Key 查询计费信息。使用订阅制 API Key（以 `sk-ss-v1-` 开头）调用本接口将无法获取计费相关字段（如 `usage`、`ratingResponses` 等）。
-
-如需获取计费信息，请使用 Pay As You Go API Key。详见：
-
-- [Pay As You Go 使用指南](../../guide/pay-as-you-go.md)
-- [订阅制使用指南](../../guide/subscription.md)
-:::
-
 ## 计量与计费信息说明
 
 ### 计量信息（Token Usage）
@@ -65,19 +56,20 @@ Get generation 接口用于查询生成信息，如用量和费用等。
 **请求头参数：**
 
 ```http
-Authorization: Bearer <ZENMUX_API_KEY>
+Authorization: Bearer <ZENMUX_MANAGEMENT_API_KEY>
 ```
 
 - **参数名**：`Authorization`
 - **格式**：`Bearer <API_KEY>`
-- **说明**：你的 ZenMux API Key
-  - **Pay As You Go API Key**：支持查询完整的计量和计费信息
-  - **订阅制 API Key**（以 `sk-ss-v1-` 开头）：仅支持查询计量信息，不支持计费信息
+- **说明**：Management API Key，使用个人账户在 [ZenMux 控制台](https://zenmux.ai/platform/management) 创建
 
-::: info 获取 API Key
+::: warning 仅支持 Management API Key
+本接口仅接受 Management API Key 鉴权，不支持普通 API Key。
+:::
 
-- Pay As You Go API Key：登录 [ZenMux 控制台](https://zenmux.ai/platform/pay-as-you-go) 创建
-- 订阅制 API Key：登录 [订阅管理页面](https://zenmux.ai/platform/subscription) 创建
+::: info 获取 Management API Key
+
+登录 [ZenMux 控制台](https://zenmux.ai/platform/management) 创建。
 :::
 
 ### generate_id `string` <span style="color: #FA6062; font-weight: 400">\*</span>
@@ -173,7 +165,7 @@ API 类型，根据调用的协议不同，取值如下：
 
 ```cURL
 curl https://zenmux.ai/api/v1/management/generation?id=<generation_id> \
-  -H "Authorization: Bearer $ZENMUX_API_KEY"
+  -H "Authorization: Bearer $ZENMUX_MANAGEMENT_API_KEY"
 ```
 
 :::
