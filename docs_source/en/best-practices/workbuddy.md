@@ -17,7 +17,7 @@ description: Connect ZenMux models to the WorkBuddy desktop app using OpenAI Cha
 1. In the WorkBuddy main window, click your **profile avatar in the bottom-left corner** and choose **Settings**.
 2. Select **Models** in the settings sidebar. In the **Custom Models** section, click **Add Model** in the upper-right corner.
 
-   ![WorkBuddy Models settings showing the Add Model button in the Custom Models section](/images/workbuddy/add-model-en.jpg)
+   ![WorkBuddy Models settings showing the Add Model button in the Custom Models section](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/LXhodjY/add-model-en.jpg)
 
 3. In the dialog, open **Provider** and choose **Custom** under **Other**. The dialog then shows the **Endpoint**, **API Key**, and **Model Name** fields shown in the screenshots below.
 

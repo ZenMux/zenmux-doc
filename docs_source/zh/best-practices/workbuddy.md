@@ -17,7 +17,7 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 1. 打开 WorkBuddy，点击主窗口**左下角的账号头像**，在菜单中选择 **设置**。
 2. 在设置窗口的左侧导航中选择 **模型**，然后点击「自定义模型」区域右上角的 **添加模型**。
 
-   ![WorkBuddy 模型设置页，「自定义模型」区域右上角的「添加模型」按钮](/images/workbuddy/add-model.jpg)
+   ![WorkBuddy 模型设置页，「自定义模型」区域右上角的「添加模型」按钮](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/qDHJrds/add-model.jpg)
 
 3. 在弹窗顶部展开 **供应商**，在「其他」分组下选择 **自定义**。选择后，弹窗会显示下方截图中的 **接口地址**、**API Key** 和 **模型名称**。
 
