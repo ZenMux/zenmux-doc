@@ -4,7 +4,7 @@ description: Connect ZenMux models to the WorkBuddy desktop app using OpenAI Cha
 
 # Use ZenMux with WorkBuddy
 
-The WorkBuddy desktop app’s Custom provider form supports OpenAI Chat Completions and OpenAI Responses for ZenMux. The **Custom Protocol** switch only controls how WorkBuddy handles the request URL. To use Claude, choose a Claude model that supports Chat Completions from the ZenMux model catalog, use the API URL below, and enter the model’s full slug.
+**Use OpenAI Responses API by default** when connecting WorkBuddy to ZenMux, for example with `openai/gpt-5`. Models with implicit prompt caching automatically cache eligible repeated input prefixes without extra headers. Use the Chat Completions configuration below if your model or WorkBuddy version only supports it. See [Prompt Caching](/guide/advanced/prompt-cache).
 
 ## Prerequisites
 
@@ -17,17 +17,17 @@ The WorkBuddy desktop app’s Custom provider form supports OpenAI Chat Completi
 1. In WorkBuddy, open the profile menu, go to **System Settings → Model**, and select **Add Model**.
 2. Choose **Custom** and enter the following values.
 
-   | Setting | Chat Completions | OpenAI Responses |
+   | Setting | OpenAI Responses (recommended) | Chat Completions |
    | --- | --- | --- |
-   | API URL | `https://zenmux.ai/api/v1/chat/completions` | `https://zenmux.ai/api/v1/responses` |
+   | API URL | `https://zenmux.ai/api/v1/responses` | `https://zenmux.ai/api/v1/chat/completions` |
    | API Key | Your ZenMux API key | Your ZenMux API key |
-   | Example model | `anthropic/claude-sonnet-4.6` | `openai/gpt-5` |
-   | **OpenAI Responses API** | Off | On |
+   | Example model | `openai/gpt-5` | `anthropic/claude-sonnet-4.6` |
+   | **OpenAI Responses API** | On | Off |
    | **Custom Protocol** | Off | Off |
 
-   ![Chat Completions setup with OpenAI Responses API unchecked](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/StOoG3J/chat-completions-en.jpg)
-
    ![Responses setup with OpenAI Responses API checked](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/SwEghmn/responses-en.jpg)
+
+   ![Chat Completions setup with OpenAI Responses API unchecked](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/StOoG3J/chat-completions-en.jpg)
 
 3. Set the protocol in **Advanced Settings** as shown above. If your version does not show **OpenAI Responses API**, use the Chat Completions configuration. Set options such as **Tool Calling** and **Image Input** according to the model’s supported capabilities, then save the configuration.
 4. Select **Test Connection** in the model settings. Once the test succeeds, start a new task, select the model you added in the conversation’s model picker, and send “Reply only with OK” to confirm you receive a reply. To verify both protocols, add and test each model separately, then select each in the conversation picker.

@@ -4,7 +4,7 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 
 # WorkBuddy 接入 ZenMux 指南
 
-在 WorkBuddy 的「自定义 / Custom」入口，可以用 OpenAI Chat Completions 或 OpenAI Responses 接入 ZenMux。**自定义协议**开关只控制请求地址的处理方式。使用 Claude 时，请从 ZenMux 模型列表选择支持 Chat Completions 的 Claude 模型，沿用下方的接口地址，并填入该模型的完整 Slug。
+在 WorkBuddy 中接入 ZenMux，**推荐优先使用 OpenAI Responses API**，例如选择 `openai/gpt-5`。支持隐式提示词缓存的模型会自动缓存符合条件的重复输入前缀，无需额外配置请求头。如果模型或 WorkBuddy 版本只支持 Chat Completions，请使用下方的兼容配置。详见[提示词缓存](/zh/guide/advanced/prompt-cache)。
 
 ## 准备工作
 
@@ -17,17 +17,17 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 1. 在 WorkBuddy 中点击头像，进入 **系统设置 → 模型**，点击 **添加模型**。
 2. 选择 **自定义 / Custom**，填写以下配置。
 
-   | 配置项 | Chat Completions | OpenAI Responses |
+   | 配置项 | OpenAI Responses（推荐） | Chat Completions |
    | --- | --- | --- |
-   | 接口地址 | `https://zenmux.ai/api/v1/chat/completions` | `https://zenmux.ai/api/v1/responses` |
+   | 接口地址 | `https://zenmux.ai/api/v1/responses` | `https://zenmux.ai/api/v1/chat/completions` |
    | API Key | 你的 ZenMux API Key | 你的 ZenMux API Key |
-   | 示例模型 | `anthropic/claude-sonnet-4.6` | `openai/gpt-5` |
-   | **OpenAI Responses API** | 关闭 | 开启 |
+   | 示例模型 | `openai/gpt-5` | `anthropic/claude-sonnet-4.6` |
+   | **OpenAI Responses API** | 开启 | 关闭 |
    | **自定义协议** | 关闭 | 关闭 |
 
-   ![Chat Completions 配置，OpenAI Responses API 未勾选](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/wB45Gx3/chat-completions.jpg)
-
    ![Responses 配置，OpenAI Responses API 已勾选](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/1xnoK5d/responses.jpg)
+
+   ![Chat Completions 配置，OpenAI Responses API 未勾选](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/wB45Gx3/chat-completions.jpg)
 
 3. 在 **高级配置** 中按上表设置协议。若界面没有 **OpenAI Responses API** 选项，请使用 Chat Completions 配置。根据所选模型的实际能力设置 **工具调用** 和 **图片输入** 等选项，然后保存配置。
 4. 在模型设置中点击 **测试连接**。测试通过后，新建任务，在对话的模型选择器中手动选中刚添加的模型，发送「只回复 OK」确认可以收到回复。要验证两种协议，请分别添加、测试并选择对应的模型。
