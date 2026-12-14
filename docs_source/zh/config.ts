@@ -317,6 +317,10 @@ export default defineLoacaleConfig({
               link: "/zh/best-practices/cherry-studio",
             },
             {
+              text: '<img src="https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/FTTgPWA/workbuddy-logo.png" />WorkBuddy 接入 ZenMux 指南',
+              link: "/zh/best-practices/workbuddy",
+            },
+            {
               text: '<img src="https://cdn.marmot-cloud.com/storage/zenmux/2026/05/18/HTMS2Uv/Property-1Calude.svg" />ClaudeCode接入ZenMux指南',
               link: "/zh/best-practices/claude-code",
             },
