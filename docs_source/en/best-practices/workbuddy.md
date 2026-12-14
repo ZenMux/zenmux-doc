@@ -39,7 +39,7 @@ Upgrades keep the selected base URL. To change it, repeat the installation promp
 2. With the plugin attached, send `Connect ZenMux`. Click the authorization link in the reply and approve access in a browser on the same computer.
 3. Return to WorkBuddy and click the model name at the bottom right of the prompt box. Under **Custom Models**, select a model whose name starts with `ZenMux ·` and send “Reply only with OK” to verify the connection.
 
-### 3. Choose models in chat
+### 3. Choose chat models
 
 Send `Choose ZenMux models` with the plugin attached. WorkBuddy opens the **ZenMux Model Settings** MCP App as an interactive card in the conversation.
 
@@ -50,6 +50,14 @@ Send `Choose ZenMux models` with the plugin attached. WorkBuddy opens the **ZenM
 3. To resume automatic selection, click **Restore defaults (latest 3)**, then save again.
 
 If only the status tool appears after an upgrade, reopen WorkBuddy once the update finishes and start a new task. You can also ask for `Open ZenMux model settings in the browser` and follow the local link in the reply.
+
+### 4. Generate images with ZenMux {#image-studio}
+
+With ZenMux attached, send `Open ZenMux Image Studio` to open the drawing card in chat. You can also say `Use ZenMux to draw a paper boat` to prefill the prompt.
+
+1. The card preselects the newest available text-to-image model until you choose a default. Click the model name to switch models. Click **Set as default** to remember your choice. This leaves your chat model unchanged.
+2. Describe the image you want. To edit an image, click **Add reference** and describe your changes. Click **Compare models** to try the same prompt with up to three models and four images in total.
+3. Check the image count and click **Generate**. Each model is billed according to usage. Click **Download** to keep a result or **Use as reference** to edit it.
 
 ## Configure an API key manually {#api-key}
 
