@@ -12,10 +12,15 @@ description: Connect ZenMux models to the WorkBuddy desktop app using OpenAI Cha
 - Get an API key from the [ZenMux console](https://zenmux.ai/settings/keys) and confirm it has available quota.
 - Choose a model that supports your chosen protocol from the [ZenMux model catalog](https://zenmux.ai/models) and copy its full slug, such as `openai/gpt-5`. For tasks such as working with files, choose a model that supports tool calling.
 
-## Add a model
+## Open the Add Model dialog
 
-1. In WorkBuddy, open the profile menu, go to **System Settings → Model**, and select **Add Model**.
-2. Choose **Custom** and enter the following values.
+1. In the WorkBuddy main window, click your **profile avatar in the bottom-left corner** and choose **Settings**.
+2. Select **Models** in the settings sidebar. In the **Custom Models** section, click **Add Model** in the upper-right corner.
+3. In the dialog, open **Provider** and choose **Custom** under **Other**. The dialog then shows the **Endpoint**, **API Key**, and **Model Name** fields shown in the screenshots below.
+
+## Configure and test a model
+
+1. In the Add Model dialog, enter the values for your chosen protocol.
 
    | Setting | OpenAI Responses (recommended) | Chat Completions |
    | --- | --- | --- |
@@ -29,8 +34,8 @@ description: Connect ZenMux models to the WorkBuddy desktop app using OpenAI Cha
 
    ![Chat Completions setup with OpenAI Responses API unchecked](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/StOoG3J/chat-completions-en.jpg)
 
-3. Set the protocol in **Advanced Settings** as shown above. If your version does not show **OpenAI Responses API**, use the Chat Completions configuration. Set options such as **Tool Calling** and **Image Input** according to the model’s supported capabilities, then save the configuration.
-4. Select **Test Connection** in the model settings. Once the test succeeds, start a new task, select the model you added in the conversation’s model picker, and send “Reply only with OK” to confirm you receive a reply. To verify both protocols, add and test each model separately, then select each in the conversation picker.
+2. Set the protocol in **Advanced Settings** as shown above. If your version does not show **OpenAI Responses API**, use the Chat Completions configuration. Set options such as **Tool Calling** and **Image Input** according to the model’s supported capabilities, then save the configuration.
+3. Select **Test Connection** in the model settings. Once the test succeeds, start a new task, select the model you added in the conversation’s model picker, and send “Reply only with OK” to confirm you receive a reply. To verify both protocols, add and test each model separately, then select each in the conversation picker.
 
 ## Optional request headers
 

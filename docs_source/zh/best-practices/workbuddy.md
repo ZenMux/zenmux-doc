@@ -12,10 +12,15 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 - 在 [ZenMux 控制台](https://zenmux.ai/settings/keys) 获取 API Key，并确认该密钥有可用额度。
 - 在 [ZenMux 模型列表](https://zenmux.ai/models) 中选择支持所用接口协议的模型，复制完整的模型 Slug，例如 `openai/gpt-5`。如果要用 WorkBuddy 执行文件处理等任务，请选择支持工具调用的模型。
 
-## 添加模型
+## 打开「添加模型」弹窗
 
-1. 在 WorkBuddy 中点击头像，进入 **系统设置 → 模型**，点击 **添加模型**。
-2. 选择 **自定义 / Custom**，填写以下配置。
+1. 打开 WorkBuddy，点击主窗口**左下角的账号头像**，在菜单中选择 **设置**。
+2. 在设置窗口的左侧导航中选择 **模型**，然后点击「自定义模型」区域右上角的 **添加模型**。
+3. 在弹窗顶部展开 **供应商**，在「其他」分组下选择 **自定义**。选择后，弹窗会显示下方截图中的 **接口地址**、**API Key** 和 **模型名称**。
+
+## 配置并测试模型
+
+1. 在「添加模型」弹窗中，按所选协议填写以下配置。
 
    | 配置项 | OpenAI Responses（推荐） | Chat Completions |
    | --- | --- | --- |
@@ -29,8 +34,8 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 
    ![Chat Completions 配置，OpenAI Responses API 未勾选](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/wB45Gx3/chat-completions.jpg)
 
-3. 在 **高级配置** 中按上表设置协议。若界面没有 **OpenAI Responses API** 选项，请使用 Chat Completions 配置。根据所选模型的实际能力设置 **工具调用** 和 **图片输入** 等选项，然后保存配置。
-4. 在模型设置中点击 **测试连接**。测试通过后，新建任务，在对话的模型选择器中手动选中刚添加的模型，发送「只回复 OK」确认可以收到回复。要验证两种协议，请分别添加、测试并选择对应的模型。
+2. 在 **高级配置** 中按上表设置协议。若界面没有 **OpenAI Responses API** 选项，请使用 Chat Completions 配置。根据所选模型的实际能力设置 **工具调用** 和 **图片输入** 等选项，然后保存配置。
+3. 在模型设置中点击 **测试连接**。测试通过后，新建任务，在对话的模型选择器中手动选中刚添加的模型，发送「只回复 OK」确认可以收到回复。要验证两种协议，请分别添加、测试并选择对应的模型。
 
 ## 可选请求头
 
