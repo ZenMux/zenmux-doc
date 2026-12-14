@@ -1,18 +1,66 @@
 ---
-description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses 接入 ZenMux 模型。
+description: 在 WorkBuddy 中安装 ZenMux 插件，通过 OAuth 登录并在聊天里选择模型，或使用 API Key 手动配置 Responses 和 Chat Completions。
 ---
 
 # WorkBuddy 接入 ZenMux 指南
 
-在 WorkBuddy 中接入 ZenMux，**推荐优先使用 OpenAI Responses API**，例如选择 `openai/gpt-5`。支持隐式提示词缓存的模型会自动缓存符合条件的重复输入前缀，无需额外配置请求头。如果模型或 WorkBuddy 版本只支持 Chat Completions，请使用下方的兼容配置。详见[提示词缓存](/zh/guide/advanced/prompt-cache)。
+安装 [WorkBuddy 桌面端](https://www.workbuddy.cn/) 后，可以使用 [ZenMux 插件](#oauth-plugin) 登录并选择模型，也可以用 [API Key](#api-key) 手动配置接口。
 
-## 准备工作
+## 使用 ZenMux 插件登录 {#oauth-plugin}
 
-- 安装 [WorkBuddy 桌面端](https://www.workbuddy.cn/)。
+插件通过浏览器完成 OAuth 授权，无需复制 API Key。首次登录后，插件会按发布时间自动添加最新的 **3 个支持 Responses 的文本模型**。你可以随时在聊天里调整列表。
+
+### 1. 安装插件
+
+安装需要 WorkBuddy 内置的 `plugin-creator`、Python 3.9+、Node.js 22.6+ 和 npm。以下步骤已在 macOS 版 WorkBuddy 5.13.1 上验证。
+
+在 WorkBuddy 桌面端新建任务，复制下面的提示词并发送。WorkBuddy 会按 [GitHub 仓库的安装说明](https://github.com/ZenMux/workbuddy-oauth#install-from-workbuddy) 从源码打包，并注册到本地插件市场。
+
+```text
+请阅读 https://github.com/ZenMux/workbuddy-oauth 的 README，在本机安装并启用「ZenMux」插件。保留现有模型配置，浏览器授权由我完成。
+```
+
+默认 Base URL 为 `https://zenmux.ai/api/v1`。如果你有 ZenMux 提供的其他接入地址，安装时用下面这段提示词，把 `<BASE_URL>` 替换为以 `/api/v1` 结尾的完整 HTTPS 地址。
+
+```text
+请阅读 https://github.com/ZenMux/workbuddy-oauth 的 README，在本机安装并启用「ZenMux」插件。安装时使用 Base URL <BASE_URL>，执行注册脚本时通过 --base-url 参数传入这个地址。保留现有模型配置，浏览器授权由我完成。
+```
+
+插件用该地址获取模型列表和发送推理请求，并在同一域名下换取和刷新令牌。浏览器授权页始终在 `zenmux.ai`。WorkBuddy 自定义模型中的 `127.0.0.1` 地址指向插件的本机网关，请保留它。
+
+升级时插件会沿用已设置的地址。要更换地址，请在安装提示词中指定新地址，等插件更新后再发送 `连接 ZenMux`。
+
+### 2. 连接账号
+
+1. 打开 **发现 → 我的 → 插件 → 我创建的**，确认 **ZenMux** 已启用，点击插件详情页的 **去试试**。也可以在新建任务时点击输入框左下角的 **＋ → 插件 → ZenMux**。
+
+   ![从 WorkBuddy 输入框的加号菜单选择 ZenMux](/images/workbuddy/workbuddy-zenmux-menu.jpg)
+
+2. 在带有插件标签的对话里发送 `连接 ZenMux`，点击回复中的 **授权 ZenMux**，在同一台电脑的浏览器里完成授权。
+3. 回到 WorkBuddy，点击输入框右下角的模型名称。在 **自定义模型** 中选一个以 `ZenMux ·` 开头的模型，发送「只回复 OK」验证连接。
+
+### 3. 在聊天里选模型
+
+在带有 ZenMux 插件标签的对话里发送 `选择 ZenMux 模型`。WorkBuddy 会在对话中打开 **ZenMux 模型设置** 交互卡片（MCP App）。
+
+![ZenMux 模型设置卡片中的模型搜索、已选列表和保存按钮](/images/workbuddy/workbuddy-choose-models.jpg)
+
+1. 按模型名称或 ID 搜索，勾选要使用的模型。点击 **已选** 可查看当前列表，最多可选 12 个。
+2. 点击 **保存到 WorkBuddy**。看到「已保存」后，重新打开模型选择器即可切换。插件会记住你的选择，保留手动添加的模型。
+3. 如果想恢复自动选模，点击 **恢复默认（最新 3 个）**，再点击 **保存到 WorkBuddy**。
+
+如果升级后只看到连接状态，等插件更新完成后重新打开 WorkBuddy，再新建任务。也可以发送 `打开浏览器版模型设置`，通过回复中的本机链接选模。
+
+## 使用 API Key 手动配置 {#api-key}
+
+**推荐优先使用 OpenAI Responses API**。支持隐式提示词缓存的模型会自动缓存符合条件的重复输入前缀，无需额外配置请求头。如果模型或 WorkBuddy 版本只支持 Chat Completions，请使用下方的兼容配置。详见[提示词缓存](/zh/guide/advanced/prompt-cache)。
+
+### 准备工作
+
 - 在 [ZenMux 控制台](https://zenmux.ai/settings/keys) 获取 API Key，并确认该密钥有可用额度。
 - 在 [ZenMux 模型列表](https://zenmux.ai/models) 中选择支持所用接口协议的模型，复制完整的模型 Slug，例如 `openai/gpt-5`。如果要用 WorkBuddy 执行文件处理等任务，请选择支持工具调用的模型。
 
-## 打开「添加模型」弹窗
+### 打开「添加模型」弹窗
 
 1. 打开 WorkBuddy，点击主窗口**左下角的账号头像**，在菜单中选择 **设置**。
 2. 在设置窗口的左侧导航中选择 **模型**，然后点击「自定义模型」区域右上角的 **添加模型**。
@@ -21,7 +69,7 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 
 3. 在弹窗顶部展开 **供应商**，在「其他」分组下选择 **自定义**。选择后，弹窗会显示下方截图中的 **接口地址**、**API Key** 和 **模型名称**。
 
-## 配置并测试模型
+### 配置并测试模型
 
 1. 在「添加模型」弹窗中，按所选协议填写以下配置。
 
@@ -40,7 +88,7 @@ description: 在 WorkBuddy 桌面端通过 OpenAI Chat Completions 或 Responses
 2. 在 **高级配置** 中按上表设置协议。若界面没有 **OpenAI Responses API** 选项，请使用 Chat Completions 配置。根据所选模型的实际能力设置 **工具调用** 和 **图片输入** 等选项，然后保存配置。
 3. 在模型设置中点击 **测试连接**。测试通过后，新建任务，在对话的模型选择器中手动选中刚添加的模型，发送「只回复 OK」确认可以收到回复。要验证两种协议，请分别添加、测试并选择对应的模型。
 
-## 可选请求头
+### 可选请求头
 
 如果要在 ZenMux 后台识别 WorkBuddy 流量，可以把 `X-Title: workbuddy` 加到请求头。支持读取 `CODEBUDDY_CUSTOM_HEADERS` 的 WorkBuddy 版本可以在用户配置目录的 `settings.json` 中设置。下例同时配置了客户端标识和 Claude 缓存请求头。
 

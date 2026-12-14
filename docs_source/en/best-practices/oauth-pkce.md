@@ -2,10 +2,10 @@
 head:
   - - meta
     - name: description
-      content: Connect OpenClaw, Codex, DeepSeek Harness, OpenCode, Pi, and Hermes Agent to ZenMux with OAuth 2.0 Authorization Code + PKCE, without copying an API key
+      content: Connect OpenClaw, Codex, DeepSeek Harness, OpenCode, Pi, Hermes Agent, and WorkBuddy to ZenMux with OAuth 2.0 Authorization Code + PKCE, without copying an API key
   - - meta
     - name: keywords
-      content: ZenMux, OAuth, PKCE, OpenClaw, Codex, DeepSeek Harness, DSH, OpenCode, Pi, Hermes Agent, agent login
+      content: ZenMux, OAuth, PKCE, OpenClaw, Codex, DeepSeek Harness, DSH, OpenCode, Pi, Hermes Agent, WorkBuddy, agent login
 ---
 
 # Sign in to ZenMux with OAuth PKCE
@@ -22,6 +22,7 @@ The following agents are currently supported:
 | OpenCode | `@zenmux/opencode-oauth` | `/connect` or `opencode auth login` |
 | Pi | `@zenmux/pi-zenmux-oauth` | `/login zenmux` |
 | [Hermes Agent](/best-practices/hermes-agent) | GitHub: `ZenMux/hermes-plugin`; PyPI: `zenmux-hermes-plugin` | `hermes auth add zenmux` |
+| [WorkBuddy](/best-practices/workbuddy#oauth-plugin) | [ZenMux/workbuddy-oauth](https://github.com/ZenMux/workbuddy-oauth) | Send `Connect ZenMux` with the plugin attached |
 
 ::: info Register a new OAuth client
 OAuth clients are currently registered by the ZenMux backend. To register a client for a new agent or application, email [support@zenmux.ai](mailto:support@zenmux.ai) with the application name, project or package URL, redirect URI, requested scopes, and contact information.
@@ -227,6 +228,7 @@ Run `hermes auth add zenmux --no-browser` in the remote terminal. Forward the ca
 | OpenCode | OpenCode credential store |
 | Pi | Pi provider credential store |
 | Hermes Agent | Hermes credential pool (`credential_pool.zenmux` in `auth.json`), not the plugin directory |
+| WorkBuddy | The plugin manages OAuth credentials locally. WorkBuddy stores the local gateway key in the model configuration. |
 
 - Production uses bundled native public client IDs. No client secret is stored in the plugin packages.
 - Callback listeners bind only to temporary ports on `127.0.0.1` and validate OAuth `state`.
