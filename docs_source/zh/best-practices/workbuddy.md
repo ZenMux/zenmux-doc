@@ -34,7 +34,7 @@ description: 在 WorkBuddy 中安装 ZenMux 插件，通过 OAuth 登录并在�
 
 1. 打开 **发现 → 我的 → 插件 → 我创建的**，确认 **ZenMux** 已启用，点击插件详情页的 **去试试**。也可以在新建任务时点击输入框左下角的 **＋ → 插件 → ZenMux**。
 
-   ![从 WorkBuddy 输入框的加号菜单选择 ZenMux](/images/workbuddy/workbuddy-zenmux-menu.jpg)
+   ![从 WorkBuddy 输入框的加号菜单选择 ZenMux](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/K0kVqUd/workbuddy-zenmux-menu.jpg)
 
 2. 在带有插件标签的对话里发送 `连接 ZenMux`，点击回复中的 **授权 ZenMux**，在同一台电脑的浏览器里完成授权。
 3. 回到 WorkBuddy，点击输入框右下角的模型名称。在 **自定义模型** 中选一个以 `ZenMux ·` 开头的模型，发送「只回复 OK」验证连接。
@@ -43,7 +43,7 @@ description: 在 WorkBuddy 中安装 ZenMux 插件，通过 OAuth 登录并在�
 
 在带有 ZenMux 插件标签的对话里发送 `选择 ZenMux 模型`。WorkBuddy 会在对话中打开 **ZenMux 模型设置** 交互卡片（MCP App）。
 
-![ZenMux 模型设置卡片中的模型搜索、已选列表和保存按钮](/images/workbuddy/workbuddy-choose-models.jpg)
+![ZenMux 模型设置卡片中的模型搜索、已选列表和保存按钮](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/TR7I88N/workbuddy-choose-models.jpg)
 
 1. 按模型名称或 ID 搜索，勾选要使用的模型。点击 **已选** 可查看当前列表，最多可选 12 个。
 2. 点击 **保存到 WorkBuddy**。看到「已保存」后，重新打开模型选择器即可切换。插件会记住你的选择，保留手动添加的模型。

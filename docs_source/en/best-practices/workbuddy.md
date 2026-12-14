@@ -34,7 +34,7 @@ Upgrades keep the selected base URL. To change it, repeat the installation promp
 
 1. Go to **Discover → Mine → Plugins → Created by me**. Check that **ZenMux** is enabled and click **Try it** on its detail page. You can also start a new task and select **+ → Plugins → ZenMux** at the bottom left of the prompt box.
 
-   ![Select ZenMux from the Plugins menu in the WorkBuddy prompt box](/images/workbuddy/workbuddy-zenmux-menu-en.jpg)
+   ![Select ZenMux from the Plugins menu in the WorkBuddy prompt box](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/49EaR6O/workbuddy-zenmux-menu-en.jpg)
 
 2. With the plugin attached, send `Connect ZenMux`. Click the authorization link in the reply and approve access in a browser on the same computer.
 3. Return to WorkBuddy and click the model name at the bottom right of the prompt box. Under **Custom Models**, select a model whose name starts with `ZenMux ·` and send “Reply only with OK” to verify the connection.
@@ -43,7 +43,7 @@ Upgrades keep the selected base URL. To change it, repeat the installation promp
 
 Send `Choose ZenMux models` with the plugin attached. WorkBuddy opens the **ZenMux Model Settings** MCP App as an interactive card in the conversation.
 
-![ZenMux model settings with search, selected models, and Save to WorkBuddy](/images/workbuddy/workbuddy-choose-models-en.jpg)
+![ZenMux model settings with search, selected models, and Save to WorkBuddy](https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/gc4b10h/workbuddy-choose-models-en.jpg)
 
 1. Search by name or model ID and check the models you want. Select **Selected** to review your choices. You can add up to 12 models.
 2. Click **Save to WorkBuddy**. Once the card confirms the save, reopen the model picker to switch models. The plugin remembers your selection and keeps your manually added models.
