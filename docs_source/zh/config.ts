@@ -317,7 +317,7 @@ export default defineLoacaleConfig({
               link: "/zh/best-practices/cherry-studio",
             },
             {
-              text: "WorkBuddy 接入 ZenMux 指南",
+              text: '<img src="https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/FTTgPWA/workbuddy-logo.png" />WorkBuddy 接入 ZenMux 指南',
               link: "/zh/best-practices/workbuddy",
             },
             {

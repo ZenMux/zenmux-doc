@@ -309,7 +309,7 @@ export default defineLoacaleConfig({
               link: "/best-practices/cherry-studio",
             },
             {
-              text: "WorkBuddy Integration",
+              text: '<img src="https://cdn.marmot-cloud.com/storage/zenmux/2026/12/14/FTTgPWA/workbuddy-logo.png" />WorkBuddy Integration',
               link: "/best-practices/workbuddy",
             },
             {
