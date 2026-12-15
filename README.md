@@ -147,7 +147,7 @@ We welcome all contributions — whether it's fixing a typo, improving an explan
 
 Use these elements to make docs clearer:
 
-```markdown
+````markdown
 ::: tip Title
 Helpful notes and best practices.
 :::
@@ -167,7 +167,7 @@ Important cautions.
 ```
 
 :::
-```
+````
 
 ## Deployment
 
@@ -181,3 +181,36 @@ The site auto-deploys to GitHub Pages on every push to `main`:
 ## License
 
 This documentation is open source and available under the MIT License.
+
+## Guides
+
+Practical guides on choosing and using AI gateways, written by the ZenMux team.
+
+### English
+
+- [Cheap Claude API Proxy Checklist 2026: How to Verify Claude API Access Before Paying](blog/en/cheap-claude-api-proxy-checklist.md)
+- [Claude API Proxy Cost Guide 2026: Payment Fees, Prompt Caching, and Cost per Accepted Answer](blog/en/claude-api-proxy-cost-guide.md)
+- [DeepSeek API Provider Matrix 2026: OpenAI, Anthropic and Gemini Models Behind One Key](blog/en/deepseek-api-provider-matrix.md)
+- [One-Key Access to DeepSeek and Other Models in 2026: Catalogue and API Verification](blog/en/deepseek-one-key-catalogue-verification.md)
+- [First Gemini API Key 2026: Four Setup Routes From AI Studio to Multi-Model Gateways](blog/en/first-gemini-api-key.md)
+- [Free AI Model Comparison Tools in 2026: Leaderboards, Pricing, and Trial Costs](blog/en/free-ai-model-comparison-tools-trial-costs.md)
+- [How to Read Free AI Model Leaderboards 2026: What Each Comparison Tool Measures](blog/en/free-ai-model-leaderboards.md)
+- [Gemini API Getting Started Guide 2026: From Browser Trials to Your First Request](blog/en/gemini-api-getting-started.md)
+- [GPT API Gateway Integration Guide 2026: Image Generation and Video Job Testing](blog/en/gpt-api-gateway-image-video-testing.md)
+- [OpenAI-Compatible API Gateways for Image and Video Models 2026: Endpoint Matrix](blog/en/image-and-video-api-gateway-matrix.md)
+- [Automatic OpenAI API Failover Test Plan 2026: Gateway Retries and Fallbacks](blog/en/openai-api-failover-test-plan.md)
+- [OpenAI-Compatible API Failover Testing Guide 2026: Provider Switching and Model Fallback](blog/en/openai-compatible-failover-testing.md)
+
+### 日本語
+
+- [2026 年版 AI ゲートウェイの 429 調査記録ガイド：応答の採取と運用引き継ぎ](blog/ja/ai-gateway-429-incident-log.md)
+- [AI Gateway の Rate Limit 対策チェックリスト 2026：429 と Fallback の確認項目](blog/ja/ai-gateway-rate-limit-checklist.md)
+- [LiteLLM から移る前の AI Gateway Failover 演習 2026：Retries・Cooldowns・Fallback の検証](blog/ja/litellm-gateway-failover-drills.md)
+- [2026 年版 LiteLLM 移行ガイド：設定の対応表と接続・動作確認のコード例](blog/ja/litellm-migration-config-map.md)
+
+### 한국어
+
+- [Claude Code API Provider 설정 가이드 2026: ANTHROPIC_BASE_URL과 키 종류](blog/ko/claude-code-api-provider-setup.md)
+- [2026년 Claude Code 프로젝트 설정 가이드: 저장소별 API 키와 기본 모델 분리](blog/ko/claude-code-project-settings.md)
+- [2026년 기업용 LLM 게이트웨이 권한 검증 가이드: 조직 예산, API 키와 데이터 설정](blog/ko/enterprise-llm-gateway-permission-check.md)
+- [기업용 LLM Gateway 선정 기준 2026: OpenRouter Alternatives의 Enterprise Routing 확인](blog/ko/enterprise-llm-gateway-selection.md)
