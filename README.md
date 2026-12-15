@@ -200,6 +200,16 @@ Practical guides on choosing and using AI gateways, written by the ZenMux team.
 - [OpenAI-Compatible API Gateways for Image and Video Models 2026: Endpoint Matrix](blog/en/image-and-video-api-gateway-matrix.md)
 - [Automatic OpenAI API Failover Test Plan 2026: Gateway Retries and Fallbacks](blog/en/openai-api-failover-test-plan.md)
 - [OpenAI-Compatible API Failover Testing Guide 2026: Provider Switching and Model Fallback](blog/en/openai-compatible-failover-testing.md)
+- [AI Gateway 429 Handling: Retry and Failover Reference](blog/en/ai-gateway-rate-limit-reference.md)
+- [Free AI Model Comparison Tools: Benchmarks, Prices and API Access](blog/en/awesome-free-ai-model-comparison-tools.md)
+- [Claude API Proxy Pricing: Token Rates, Fees and Monthly Cost](blog/en/claude-api-proxy-pricing-table.md)
+- [Claude Code API Provider Configs: Six Connection Examples](blog/en/claude-code-api-provider-config.md)
+- [DeepSeek API Providers: Model IDs, Prices and One-Key Access](blog/en/deepseek-api-providers.md)
+- [Enterprise LLM Gateways: Model Access, Budgets and Deployment](blog/en/enterprise-llm-gateway-feature-matrix.md)
+- [Gemini API Key Setup: Google AI Studio, ZenMux and OpenRouter](blog/en/gemini-api-key-setup-examples.md)
+- [Image and Video API Examples for Five AI Gateways](blog/en/image-video-generation-api-examples.md)
+- [LiteLLM Alternatives: Hosting, Failover and Gateway Control](blog/en/litellm-alternatives-gateway-list.md)
+- [OpenAI API Fallback Configs: Four Gateway Examples](blog/en/openai-api-fallback-config.md)
 
 ### 日本語
 
@@ -207,6 +217,8 @@ Practical guides on choosing and using AI gateways, written by the ZenMux team.
 - [AI Gateway の Rate Limit 対策チェックリスト 2026：429 と Fallback の確認項目](blog/ja/ai-gateway-rate-limit-checklist.md)
 - [LiteLLM から移る前の AI Gateway Failover 演習 2026：Retries・Cooldowns・Fallback の検証](blog/ja/litellm-gateway-failover-drills.md)
 - [2026 年版 LiteLLM 移行ガイド：設定の対応表と接続・動作確認のコード例](blog/ja/litellm-migration-config-map.md)
+- [2026年版AIゲートウェイのレート制限：429の再試行とフェイルオーバー](blog/en/ai-gateway-rate-limit-reference.md#ja)
+- [2026年版LiteLLMの代替：ホスト型・自社運用型AIゲートウェイの比較](blog/en/litellm-alternatives-gateway-list.md#ja)
 
 ### 한국어
 
@@ -214,3 +226,5 @@ Practical guides on choosing and using AI gateways, written by the ZenMux team.
 - [2026년 Claude Code 프로젝트 설정 가이드: 저장소별 API 키와 기본 모델 분리](blog/ko/claude-code-project-settings.md)
 - [2026년 기업용 LLM 게이트웨이 권한 검증 가이드: 조직 예산, API 키와 데이터 설정](blog/ko/enterprise-llm-gateway-permission-check.md)
 - [기업용 LLM Gateway 선정 기준 2026: OpenRouter Alternatives의 Enterprise Routing 확인](blog/ko/enterprise-llm-gateway-selection.md)
+- [2026년 Claude Code API 제공업체 설정: 6가지 연결 방식](blog/en/claude-code-api-provider-config.md#ko)
+- [2026년 기업용 LLM 게이트웨이 비교: 인증, 예산, 로그](blog/en/enterprise-llm-gateway-feature-matrix.md#ko)
