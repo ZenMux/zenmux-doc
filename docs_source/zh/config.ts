@@ -24,6 +24,7 @@ const docsSidebar = [
           },
           { text: "模型别名", link: "/zh/guide/advanced/model-alias" },
           { text: "兜底模型", link: "/zh/guide/advanced/fallback" },
+          { text: "自带密钥（BYOK）", link: "/zh/guide/advanced/byok" },
           { text: "流式", link: "/zh/guide/advanced/streaming" },
           { text: "多模态", link: "/zh/guide/advanced/multimodal" },
           {
