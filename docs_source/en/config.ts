@@ -24,6 +24,7 @@ const docsSidebar = [
           },
           { text: "Model Aliases", link: "/guide/advanced/model-alias" },
           { text: "Fallback Model", link: "/guide/advanced/fallback" },
+          { text: "BYOK", link: "/guide/advanced/byok" },
           { text: "Streaming", link: "/guide/advanced/streaming" },
           { text: "Multimodal", link: "/guide/advanced/multimodal" },
           {
