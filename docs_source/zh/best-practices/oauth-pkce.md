@@ -2,10 +2,10 @@
 head:
   - - meta
     - name: description
-      content: 使用 OAuth 2.0 Authorization Code + PKCE 将 ZenMux 接入 OpenClaw、Codex、DeepSeek Harness、OpenCode、Pi 和 Hermes Agent，无需复制 API Key
+      content: 使用 OAuth 2.0 Authorization Code + PKCE 将 ZenMux 接入 OpenClaw、Codex、DeepSeek Harness、OpenCode、Pi、Hermes Agent 和 WorkBuddy，无需复制 API Key
   - - meta
     - name: keywords
-      content: ZenMux, OAuth, PKCE, OpenClaw, Codex, DeepSeek Harness, DSH, OpenCode, Pi, Hermes Agent, Agent 登录
+      content: ZenMux, OAuth, PKCE, OpenClaw, Codex, DeepSeek Harness, DSH, OpenCode, Pi, Hermes Agent, WorkBuddy, Agent 登录
 ---
 
 # 使用 OAuth PKCE 登录 ZenMux
@@ -22,6 +22,7 @@ ZenMux 支持通过 OAuth 2.0 Authorization Code + PKCE 将账号授权给本地
 | OpenCode | `@zenmux/opencode-oauth` | `/connect` 或 `opencode auth login` |
 | Pi | `@zenmux/pi-zenmux-oauth` | `/login zenmux` |
 | [Hermes Agent](/zh/best-practices/hermes-agent) | GitHub：`ZenMux/hermes-plugin`；PyPI：`zenmux-hermes-plugin` | `hermes auth add zenmux` |
+| [WorkBuddy](/zh/best-practices/workbuddy#oauth-plugin) | [ZenMux/workbuddy-oauth](https://github.com/ZenMux/workbuddy-oauth) | 在启用插件的对话里发送 `连接 ZenMux` |
 
 ::: info 注册新的 OAuth Client
 目前 OAuth Client 只能由 ZenMux 后端注册。如果你需要为新的 Agent 或应用注册 Client，请发送邮件至 [support@zenmux.ai](mailto:support@zenmux.ai)，并提供应用名称、项目或包地址、Redirect URI、所需 Scope 和联系人信息。
@@ -227,6 +228,7 @@ hermes auth logout zenmux
 | OpenCode | OpenCode 自身的 Credential Store |
 | Pi | Pi Provider Credential Store |
 | Hermes Agent | Hermes 凭据池（`auth.json` 中的 `credential_pool.zenmux`），不在插件目录中 |
+| WorkBuddy | 插件在本机管理 OAuth 凭据，WorkBuddy 模型配置保存本机网关密钥 |
 
 - 官方生产环境使用预置的 Native Public Client ID，不在插件包中保存 Client Secret。
 - 回调监听器只绑定到 `127.0.0.1` 的临时端口，并校验 OAuth `state`。
