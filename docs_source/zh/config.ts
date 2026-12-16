@@ -231,6 +231,15 @@ export default defineLoacaleConfig({
               ],
             },
             {
+              text: "Bytedance 兼容",
+              items: [
+                {
+                  text: "Generate Audio",
+                  link: "/zh/api/bytedance/generate-audio",
+                },
+              ],
+            },
+            {
               text: "TypeSafe System One",
               items: [
                 {
