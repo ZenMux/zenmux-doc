@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, markRaw, onMounted, onUnmounted } from "vue";
 import { useData } from "vitepress";
+import BytedanceIcon from "./icons/Bytedance.vue";
+import AudioWaveform from "./icons/AudioWaveform.vue";
 import { Copy as CopyIcon } from "./icons";
 import {
   Chat,
@@ -31,6 +33,7 @@ interface Endpoint {
     | "speech"
     | "transcriptions"
     | "videos"
+    | "audio"
     | "imagen"
     | "image-edit"
     | "interactions"
@@ -49,7 +52,7 @@ interface Provider {
     iconList: string[];
     url: string;
   };
-  iconType: "openai" | "anthropic" | "google" | "platform" | "zenmux";
+  iconType: "openai" | "anthropic" | "google" | "platform" | "zenmux" | "bytedance";
   endpoints: Endpoint[];
 }
 
@@ -233,6 +236,25 @@ const providersData: Provider[] = [
     ],
   },
   {
+    name: "Bytedance Generations",
+    subtitle: "Bytedance Compatible",
+    baseUrl: "https://zenmux.ai/api/v1",
+    iconType: "bytedance",
+    supportedModels: {
+      iconList: [],
+      url: "/models?supported_protocol=audio.generations",
+    },
+    endpoints: [
+      {
+        title: "Generate Audio",
+        path: "/audio/generations",
+        iconType: "audio",
+        docUrl: "/docs/api/bytedance/generate-audio.html",
+        docUrlZh: "/docs/zh/api/bytedance/generate-audio.html",
+      },
+    ],
+  },
+  {
     name: "Platform API",
     subtitle: "Account & Subscription",
     baseUrl: "https://zenmux.ai/api/v1/management",
@@ -275,6 +297,7 @@ const endpointIcons = {
   speech: markRaw(IconSound),
   transcriptions: markRaw(IconTranscription),
   videos: markRaw(IconVideo),
+  audio: markRaw(AudioWaveform),
   imagen: markRaw(IconImageai),
   "image-edit": markRaw(IconImage_editing),
   interactions: markRaw(IconComment),
@@ -447,6 +470,7 @@ onUnmounted(() => {
                     width="20"
                     height="20"
                   />
+                  <BytedanceIcon v-else-if="provider.iconType === 'bytedance'" />
                   <!-- ZenMux icon (platform / zenmux) -->
                   <img
                     v-else
