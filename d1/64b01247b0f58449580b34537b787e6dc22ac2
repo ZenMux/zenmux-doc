@@ -1,0 +1,41 @@
+docs_source/.vitepress/theme/composables/user-flags.ts
+  s_8d3a2ef18647d4::t_ced6e4da4014b4 1-25
+docs_source/.vitepress/theme/navigation/cache.ts
+  s_8d3a2ef18647d4::t_2141b461fc885b 1-45
+docs_source/.vitepress/theme/navigation/config.ts
+  s_8d3a2ef18647d4::t_77a5cc1b93b067 1-10,12-13,19,21,29-61,67
+docs_source/.vitepress/theme/navigation/icons.ts
+  s_8d3a2ef18647d4::t_4dfa474f0e4b17 10,62-63
+docs_source/.vitepress/theme/navigation/navigation.json
+  s_8d3a2ef18647d4::t_ed5337ddd1484a 1-293
+docs_source/.vitepress/theme/navigation/remote.ts
+  s_8d3a2ef18647d4::t_5afe72f0072b6e 1-107
+docs_source/.vitepress/theme/navigation/text.ts
+  s_8d3a2ef18647d4::t_85a0e0698b6633 63-110,869-886
+docs_source/.vitepress/theme/navigation/use-navigation.ts
+  s_8d3a2ef18647d4::t_7270539d28e97e 1,3,5-15,35-36,51,54-70,72,75-108,117,126
+scripts/copy-to-root.sh
+  s_8d3a2ef18647d4::t_92cec139e6910e 7-8
+scripts/sync-home-navigation.cjs
+  s_8d3a2ef18647d4::t_0970b01a8f5c6b 1-2,10,41-42,113
+test/e2e/navigation-permissions.js
+  s_8d3a2ef18647d4::t_665a871339c4f7 1-211
+test/e2e/shared-navigation.js
+  s_8d3a2ef18647d4::t_34dd2c570212b5 1-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "d164b01247b0f58449580b34537b787e6dc22ac2",
+  "prompts": {},
+  "sessions": {
+    "s_8d3a2ef18647d4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a277a3-1a90-7fa3-8d31-73f44af02d05",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ilimei <514222057@qq.com>"
+    }
+  }
+}
