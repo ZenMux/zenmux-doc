@@ -1,0 +1,293 @@
+{
+  "navigation": [
+    {
+      "id": "studio",
+      "label": "studio",
+      "groups": [
+        {
+          "id": "studio",
+          "items": [
+            {
+              "id": "studio-chat",
+              "label": "chat",
+              "description": "chatDescription",
+              "icon": "chat",
+              "href": "/platform/chat?newChat=true"
+            },
+            {
+              "id": "studio-image",
+              "label": "image",
+              "description": "imageDescription",
+              "icon": "image",
+              "href": "/platform/image",
+              "access": "imageStudio"
+            },
+            {
+              "id": "studio-video",
+              "label": "video",
+              "description": "videoDescription",
+              "icon": "video",
+              "href": "/platform/video",
+              "access": "video"
+            },
+            {
+              "id": "studio-agents",
+              "label": "agents",
+              "badge": "Beta",
+              "description": "agentStudioDescription",
+              "icon": "agent",
+              "href": "/platform/agents",
+              "access": "agents"
+            },
+            {
+              "id": "studio-library",
+              "label": "library",
+              "description": "libraryStudioDescription",
+              "icon": "library",
+              "href": "/platform/asset-library",
+              "access": "internalMember"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "label": "models",
+      "href": "/models"
+    },
+    {
+      "id": "agents",
+      "label": "agents",
+      "href": "/agents",
+      "access": "internalMember"
+    },
+    {
+      "id": "products",
+      "label": "products",
+      "groups": [
+        {
+          "id": "products-pricing",
+          "title": "productsPricing",
+          "items": [
+            {
+              "id": "pricing-models",
+              "label": "models",
+              "description": "modelPricingDescription",
+              "icon": "models",
+              "href": "/pricing/pay-as-you-go"
+            },
+            {
+              "id": "pricing-agents",
+              "label": "agents",
+              "badge": "Beta",
+              "description": "agentPricingDescription",
+              "icon": "agent",
+              "href": "/pricing/agents",
+              "access": "internalMember"
+            },
+            {
+              "id": "pricing-library",
+              "label": "library",
+              "description": "libraryPricingDescription",
+              "icon": "library",
+              "href": "/asset-library",
+              "access": "internalMember"
+            },
+            {
+              "id": "pricing-insurance",
+              "label": "insurance",
+              "description": "insuranceDescription",
+              "icon": "insurance",
+              "href": "/docs/guide/observability/insurance.html"
+            }
+          ]
+        },
+        {
+          "id": "subscriptions",
+          "title": "subscriptionsBenefits",
+          "items": [
+            {
+              "id": "pricing-subscription",
+              "label": "subscription",
+              "description": "subscriptionDescription",
+              "icon": "subscription",
+              "href": "/pricing/subscription"
+            }
+          ]
+        }
+      ],
+      "footer": [
+        {
+          "id": "pricing-overview",
+          "label": "pricingOverview",
+          "href": "/pricing/overview"
+        },
+        {
+          "id": "pricing-promotions",
+          "label": "promotions",
+          "href": "/pricing/promotions"
+        }
+      ]
+    },
+    {
+      "id": "pricing",
+      "label": "pricing",
+      "access": "internalMember",
+      "groups": [
+        {
+          "id": "pricing-previews",
+          "items": [
+            {
+              "id": "pricing-preview-subscription",
+              "label": "subscription",
+              "description": "builderPricingDescription",
+              "icon": "builderPricing",
+              "href": "/pricing/new/subscription"
+            },
+            {
+              "id": "pricing-preview-payg",
+              "label": "payAsYouGo",
+              "description": "payAsYouGoPricingDescription",
+              "icon": "wallet",
+              "href": "/pricing/new/payasyougo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "analytics",
+      "label": "analytics",
+      "groups": [
+        {
+          "id": "analytics",
+          "items": [
+            {
+              "id": "analytics-models",
+              "label": "models",
+              "description": "modelAnalyticsDescription",
+              "icon": "models",
+              "href": "/analytics/models"
+            },
+            {
+              "id": "analytics-apps",
+              "label": "apps",
+              "description": "appAnalyticsDescription",
+              "icon": "integration",
+              "href": "/analytics/apps"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resources",
+      "label": "resources",
+      "groups": [
+        {
+          "id": "developers",
+          "title": "developers",
+          "items": [
+            {
+              "id": "quickstart",
+              "label": "quickstart",
+              "description": "quickstartDescription",
+              "icon": "quickstart",
+              "href": "/docs/guide/quickstart.html"
+            },
+            {
+              "id": "api-docs",
+              "label": "apiDocs",
+              "description": "apiDocsDescription",
+              "icon": "docs",
+              "href": "/docs/api/overview.html"
+            },
+            {
+              "id": "api-endpoints",
+              "label": "endpoints",
+              "description": "endpointsDescription",
+              "icon": "endpoints",
+              "action": "endpoints"
+            },
+            {
+              "id": "integrations",
+              "label": "integrations",
+              "description": "integrationsDescription",
+              "icon": "integration",
+              "href": "/docs/best-practices/claude-code.html"
+            },
+            {
+              "id": "agent-skills",
+              "label": "skills",
+              "description": "skillsDescription",
+              "icon": "skills",
+              "href": "/docs/guide/zenmux-skills.html"
+            },
+            {
+              "id": "icons",
+              "label": "icons",
+              "description": "iconsDescription",
+              "icon": "icons",
+              "href": "/icons",
+              "access": "iconLibrary"
+            }
+          ]
+        },
+        {
+          "id": "updates-support",
+          "title": "updatesSupport",
+          "items": [
+            {
+              "id": "blog",
+              "label": "blog",
+              "description": "blogDescription",
+              "icon": "blog",
+              "href": "/blog"
+            },
+            {
+              "id": "changelog",
+              "label": "changelog",
+              "description": "changelogDescription",
+              "icon": "content",
+              "href": "/changelog"
+            },
+            {
+              "id": "campaign",
+              "label": "campaign",
+              "description": "campaignDescription",
+              "icon": "campaign",
+              "href": "/campaign"
+            },
+            {
+              "id": "roadmap",
+              "label": "roadmap",
+              "description": "roadmapDescription",
+              "icon": "roadmap",
+              "href": "https://github.com/orgs/ZenMux/projects/2"
+            },
+            {
+              "id": "support",
+              "label": "support",
+              "description": "supportDescription",
+              "icon": "help",
+              "href": "/supports"
+            },
+            {
+              "id": "about",
+              "label": "about",
+              "description": "aboutDescription",
+              "icon": "zenmux",
+              "href": "/aboutus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enterprise",
+      "label": "enterprise",
+      "href": "/enterprise"
+    }
+  ]
+}

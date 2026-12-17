@@ -1,4 +1,5 @@
-// Regenerate Docs navigation copy and SVG components from the owning Home repository.
+// Regenerate account data and SVG components from Home. Docs owns its runtime
+// menu types, translations and validator. Keep navigation.json independent of Home releases.
 // Usage: node scripts/sync-home-navigation.cjs /absolute/path/to/frontend/home
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,9 +7,7 @@ const source = process.argv[2];
 if (!source || !path.isAbsolute(source)) throw new Error('Pass the absolute Home repository path');
 const destination = path.resolve(__dirname, '../docs_source/.vitepress/theme/navigation');
 fs.mkdirSync(destination, {recursive:true});
-for (const file of ['config.ts', 'text.ts', 'mobileAccountMenu.ts']) {
-  fs.copyFileSync(path.join(source,'src/components/Navigation',file),path.join(destination,file));
-}
+fs.copyFileSync(path.join(source, 'src/components/Navigation/mobileAccountMenu.ts'), path.join(destination, 'mobileAccountMenu.ts'));
 const esbuild = require(path.join(source,'node_modules/esbuild'));
 // Home keeps its search glyph inline in the header; read that JSX rather than
 // substituting the similarly named icon-library component.
@@ -39,7 +38,8 @@ const {parse} = require('vue/compiler-sfc');
 const componentNames = {
   navigation: {
     models: 'Icon3dmodels', agent: 'IconAgent', library: 'IconNavigationLibrary',
-    insurance: 'IconInsurance', subscription: 'IconSubscriptionWallet', chat: 'IconChat_studio',
+    insurance: 'IconInsurance', subscription: 'IconSubscriptionWallet',
+    builderPricing: 'IconSubscriptionWallet', wallet: 'IconPay_as_you_go', chat: 'IconChat_studio',
     image: 'IconImage_studio', video: 'IconVideo_studio', quickstart: 'IconQuickstart', docs: 'IconDocs',
     endpoints: 'IconEndpoints', integration: 'IconIntegration', skills: 'IconAgent_regular',
     blog: 'IconPdf', content: 'IconChangelog', campaign: 'IconCampaign', roadmap: 'IconMap', help: 'IconHelp', icons: 'IconComponent', zenmux: 'Logo_1',
@@ -110,4 +110,4 @@ ${records.join('\n')}
 `;
 const modulePath = path.join(destination, 'icons.ts');
 if (!fs.existsSync(modulePath) || fs.readFileSync(modulePath, 'utf8') !== iconModule) fs.writeFileSync(modulePath, iconModule);
-console.log('Synced Home configuration, 10 locales, and ' + generatedCount + ' individual Vue icon components');
+console.log('Synced mobile account menu and ' + generatedCount + ' individual Vue icon components');
