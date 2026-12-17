@@ -1,9 +1,18 @@
-import axios from 'axios';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, shallowRef, watch } from 'vue';
 import { useData, useRoute } from 'vitepress';
-import { useAuth } from '../composables/use-auth';
+import { portalApi, useAuth } from '../composables/use-auth';
 import { navigationText } from './text';
-import { visibleNavigation } from './config';
+import { visibleNavigation, type NavigationRoute } from './config';
+import { readNavigation } from './remote';
+import { cacheNavigation, navigationCacheKey, readCachedNavigation, readSessionNavigation, sameNavigation } from './cache';
+import settings from './navigation.json';
+
+function loadLocalNavigation(): NavigationRoute[] {
+  const routes = readNavigation(settings.navigation);
+  if (!routes) throw new Error('Invalid Docs navigation.json');
+  return routes;
+}
+const localNavigation = loadLocalNavigation();
 
 export interface NavigationStaticData {
   imageStudioGray: number;
@@ -23,7 +32,8 @@ const previewDefaults: NavigationStaticData = {
   showNotification: typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname),
 };
 const staticData = ref<NavigationStaticData>({ ...previewDefaults });
-let staticDataRequested = false;
+const remoteNavigation = shallowRef<NavigationRoute[]>();
+let navigationRequest: AbortController | undefined;
 
 export function readNavigationStaticData(value: unknown): NavigationStaticData {
   const result = { ...previewDefaults };
@@ -38,17 +48,64 @@ export function readNavigationStaticData(value: unknown): NavigationStaticData {
 }
 
 export function useNavigation() {
-  const { user } = useAuth();
+  const { user, identityReady } = useAuth();
   const { localeIndex } = useData();
   const route = useRoute();
-  onMounted(() => {
-    if (staticDataRequested) return;
-    staticDataRequested = true;
-    axios.get<{ success: boolean; data?: unknown }>('https://zenmux.ai/api/frontend/public/static-data', { withCredentials: true })
+  // Sign-out clears user synchronously, before the logout API finishes.
+  watch(user, (current, previous) => {
+    if (previous && previous !== current) {
+      navigationRequest?.abort();
+      remoteNavigation.value = undefined;
+    }
+  }, { flush: 'sync' });
+  onMounted(async () => {
+    if (navigationRequest) return;
+    navigationRequest = new AbortController();
+    const { signal } = navigationRequest;
+    const pending = portalApi.get<{ success: boolean; data?: { accountId: string | null; navigation?: unknown } | null }>(
+      '/api/frontend/public/navigation', { signal },
+    ).then(({ data }) => data.success === true ? data.data : undefined)
+      .catch(() => undefined);
+    portalApi
+      .get<{ success: boolean; data?: unknown }>('/api/frontend/public/static-data')
       .then(response => {
-        if (response.data.success) staticData.value = readNavigationStaticData(response.data.data);
+        if (response.data.success === true) staticData.value = readNavigationStaticData(response.data.data);
       })
       .catch(() => { /* Keep the same local preview / production fallback as Home. */ });
+
+    // Never display cached or live menus before /user/info confirms the session.
+    if (!(await identityReady) || signal.aborted) return;
+    const current = user.value;
+    const accountId = current ? current.activeAccountId || current.accountId : null;
+    const key = navigationCacheKey(current);
+    const display = (menu: NavigationRoute[]) => {
+      // Keep the current references (and any open popover) if the menu is identical.
+      remoteNavigation.value = sameNavigation(routes.value, menu) ? routes.value : menu;
+    };
+    const cached = readCachedNavigation(key);
+    if (cached) display(cached);
+
+    window.addEventListener('storage', event => {
+      if (event.key !== key || event.storageArea !== localStorage) return;
+      const updated = readCachedNavigation(key);
+      if (updated) display(updated);
+      else if (event.newValue === null) remoteNavigation.value = undefined;
+    }, { signal });
+
+    const result = await pending;
+    if (signal.aborted || user.value !== current) return;
+    // Only a successful, explicit null resets the setting. A failed refresh keeps the last good menu.
+    if (result === null) {
+      remoteNavigation.value = undefined;
+      cacheNavigation(key, null);
+      return;
+    }
+    if (!result || result.accountId !== accountId) return;
+    const fresh = readSessionNavigation(result.navigation);
+    if (!fresh) return;
+    if (remoteNavigation.value && sameNavigation(remoteNavigation.value, fresh)) return;
+    display(fresh);
+    cacheNavigation(key, fresh);
   });
   const locale = computed(() => localeIndex.value === 'zh' ? 'zh-CN' : 'en-US');
   const access = computed(() => {
@@ -57,6 +114,7 @@ export function useNavigation() {
     const isOrganization = currentUser?.activeAccount?.type?.toLowerCase() === 'organization';
     const numberId = parseInt(currentUser?.accountId ? currentUser.accountId.replace(/\D/g, '').slice(-2) : '00', 10);
     return {
+      ...currentUser?.flags,
       internalMember,
       agents: !!currentUser && !isOrganization && internalMember,
       imageStudio: !!currentUser && (!!currentUser.flags?.viewImageStudio || !!currentUser.flags?.view_image_studio || internalMember || numberId < staticData.value.imageStudioGray),
@@ -65,6 +123,6 @@ export function useNavigation() {
       iconLibrary: staticData.value.showIcons || internalMember,
     };
   });
-  const routes = computed(() => visibleNavigation(access.value));
+  const routes = computed(() => remoteNavigation.value ?? visibleNavigation(access.value, localNavigation));
   return { user, routes, access, staticData, locale, route, t: (key: Parameters<typeof navigationText>[1]) => navigationText(locale.value, key) };
 }

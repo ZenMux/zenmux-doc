@@ -4,6 +4,8 @@
 # 当前可以访问 /xx/xx.html (即 docs/xx/xx.html)
 # 现在要让 /docs/xx/xx.html 也能访问（即创建 docs/docs/xx/xx.html）
 
+# Publish the same default JSON that the theme imports, including in the /docs mirror.
+cp docs_source/.vitepress/theme/navigation/navigation.json docs/navigation.json || exit 1
 cd docs
 
 # 如果 docs/docs 目录不存在则创建

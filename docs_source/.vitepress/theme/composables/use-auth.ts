@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import axios from 'axios'
 import { inBrowser } from 'vitepress'
 import { info, logout as logoutApi } from '../../../component/server'
+import { normalizeFlags, type UserFlags } from './user-flags'
 
 export interface UserInfo {
   userId: string
@@ -14,17 +15,7 @@ export interface UserInfo {
   activeAccountId?: string
   accounts?: AccountContext[]
   inWhiteList?: boolean
-  flags?: {
-    subscription?: boolean
-    subscriptionInsider?: boolean
-    internalMember?: boolean
-    viewImageStudio?: boolean
-    view_image_studio?: boolean
-    kolMember?: boolean
-    friends?: boolean
-    campusAmbassador?: boolean
-    enterpriseVerified?: boolean
-  }
+  flags?: UserFlags
 }
 
 export interface AccountContext {
@@ -47,18 +38,6 @@ interface AccountContextPayload {
   subscriptionExpireAt?: unknown
 }
 
-interface UserFlagsPayload {
-  subscription?: unknown
-  subscriptionInsider?: unknown
-  internalMember?: unknown
-  viewImageStudio?: unknown
-  view_image_studio?: unknown
-  kolMember?: unknown
-  friends?: unknown
-  campusAmbassador?: unknown
-  enterpriseVerified?: unknown
-}
-
 interface UserInfoPayload {
   userId?: unknown
   accountId?: unknown
@@ -75,7 +54,20 @@ interface UserInfoPayload {
 
 const user = ref<UserInfo | null>(null)
 const isLoading = ref(true)
-let fetched = false
+let identityReady: Promise<boolean> | undefined
+
+// The generated account interceptor forces the production origin, even for absolute URLs.
+const pre = inBrowser && window.location.hostname === 'pre.zenmux.ai'
+const baseURL = pre ? 'https://pre.zenmux.ai' : 'https://zenmux.ai'
+export const portalApi = axios.create({ baseURL, withCredentials: true, timeout: 5000 })
+const accountApi = pre ? axios.create({ baseURL, withCredentials: true }) : axios
+if (pre) {
+  accountApi.interceptors.request.use(config => {
+    const ctoken = document.cookie.split('; ').find(cookie => cookie.startsWith('ctoken='))?.split('=')[1]
+    if (ctoken) config.params = { ...config.params, ctoken }
+    return config
+  })
+}
 
 function readString(value: unknown) {
   return typeof value === 'string' ? value : ''
@@ -105,23 +97,6 @@ function normalizeAccount(value: unknown): AccountContext | undefined {
   }
 }
 
-function normalizeFlags(value: unknown): UserInfo['flags'] {
-  if (typeof value !== 'object' || value === null) return undefined
-
-  const flags = value as UserFlagsPayload
-  return {
-    subscription: readOptionalBoolean(flags.subscription),
-    subscriptionInsider: readOptionalBoolean(flags.subscriptionInsider),
-    internalMember: readOptionalBoolean(flags.internalMember),
-    viewImageStudio: readOptionalBoolean(flags.viewImageStudio),
-    view_image_studio: readOptionalBoolean(flags.view_image_studio),
-    kolMember: readOptionalBoolean(flags.kolMember),
-    friends: readOptionalBoolean(flags.friends),
-    campusAmbassador: readOptionalBoolean(flags.campusAmbassador),
-    enterpriseVerified: readOptionalBoolean(flags.enterpriseVerified),
-  }
-}
-
 function normalizeUserInfo(value: unknown): UserInfo | null {
   if (typeof value !== 'object' || value === null) return null
 
@@ -147,31 +122,37 @@ function normalizeUserInfo(value: unknown): UserInfo | null {
 }
 
 function fetchUser() {
-  if (fetched || !inBrowser) return
-  fetched = true
-  info()
+  if (identityReady || !inBrowser) return identityReady
+  const request = pre ? accountApi.get<{ success?: boolean; data?: unknown }>('/api/user/info') : info()
+  identityReady = request
     .then((res) => {
-      if (res.data.success) {
-        user.value = normalizeUserInfo(res.data.data)
-      }
+      if (res.data.success !== true) return false
+      user.value = normalizeUserInfo(res.data.data)
+      // Only an explicit null confirms a guest. Network failures are inconclusive.
+      return res.data.data === null || !!(user.value?.userId && (user.value.activeAccountId || user.value.accountId))
     })
-    .catch(() => { user.value = null })
+    .catch(() => {
+      user.value = null
+      return false
+    })
     .finally(() => {
       isLoading.value = false
     })
+  return identityReady
 }
 
 function logout() {
   user.value = null
   if (inBrowser) {
-    logoutApi()
+    if (pre) accountApi.post('/api/user/logout')
+    else logoutApi()
   }
 }
 
 async function switchAccount(accountId: string) {
   if (!inBrowser || !accountId || accountId === (user.value?.activeAccountId || user.value?.activeAccount?.accountId || user.value?.accountId)) return
-  const response = await axios.post<{ success?: boolean }>(
-    'https://zenmux.ai/api/organization/context/switch',
+  const response = await accountApi.post<{ success?: boolean }>(
+    baseURL + '/api/organization/context/switch',
     { accountId },
     { withCredentials: true },
   )
@@ -185,6 +166,5 @@ async function switchAccount(accountId: string) {
 }
 
 export function useAuth() {
-  fetchUser()
-  return { user, isLoading, logout, switchAccount }
+  return { user, isLoading, logout, switchAccount, identityReady: fetchUser() }
 }

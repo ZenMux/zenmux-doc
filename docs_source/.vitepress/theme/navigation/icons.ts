@@ -7,6 +7,7 @@ import IconAgent from '../icons/IconAgent.vue';
 import IconNavigationLibrary from '../icons/IconNavigationLibrary.vue';
 import IconInsurance from '../icons/IconInsurance.vue';
 import IconSubscriptionWallet from '../icons/IconSubscriptionWallet.vue';
+import IconPay_as_you_go from '../icons/IconPay_as_you_go.vue';
 import IconChat_studio from '../icons/IconChat_studio.vue';
 import IconImage_studio from '../icons/IconImage_studio.vue';
 import IconVideo_studio from '../icons/IconVideo_studio.vue';
@@ -34,7 +35,6 @@ import IconVideo from '../icons/IconVideo.vue';
 import Usage from '../icons/Usage.vue';
 import Costs from '../icons/Costs.vue';
 import Logs from '../icons/Logs.vue';
-import IconPay_as_you_go from '../icons/IconPay_as_you_go.vue';
 import IconKeychain from '../icons/IconKeychain.vue';
 import IconUser_group from '../icons/IconUser_group.vue';
 import IconBusiness from '../icons/IconBusiness.vue';
@@ -59,6 +59,8 @@ export const navigationIcons: Record<NavigationIconName, Component> = {
   library: IconNavigationLibrary,
   insurance: IconInsurance,
   subscription: IconSubscriptionWallet,
+  builderPricing: IconSubscriptionWallet,
+  wallet: IconPay_as_you_go,
   chat: IconChat_studio,
   image: IconImage_studio,
   video: IconVideo_studio,

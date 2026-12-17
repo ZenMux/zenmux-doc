@@ -60,6 +60,54 @@ const TEXT = {
     'Produkte',
     'Produtos',
   ],
+  pricing: [
+    'Pricing',
+    '定价',
+    '定價',
+    '料金',
+    '요금',
+    'Цены',
+    'Precios',
+    'Tarifs',
+    'Preise',
+    'Preços',
+  ],
+  payAsYouGo: [
+    'Pay As You Go (PAYG)',
+    '按量付费 PAYG',
+    '按量付費 PAYG',
+    '従量課金（PAYG）',
+    '종량제 (PAYG)',
+    'Оплата по факту (PAYG)',
+    'Pago por uso (PAYG)',
+    'Paiement à l’usage (PAYG)',
+    'Nutzungsabhängige Abrechnung (PAYG)',
+    'Pagamento por uso (PAYG)',
+  ],
+  builderPricingDescription: [
+    'Compare plans for individual developers and monthly benefits.',
+    '比较个人开发套餐与每月权益',
+    '比較個人開發方案與每月權益',
+    '個人開発者向けプランと月ごとの特典を比較。',
+    '개인 개발자 요금제와 월간 혜택을 비교하세요.',
+    'Сравните планы для индивидуальных разработчиков и ежемесячные преимущества.',
+    'Compara los planes para desarrolladores individuales y sus ventajas mensuales.',
+    'Comparez les offres pour les développeurs indépendants et leurs avantages mensuels.',
+    'Tarife für einzelne Entwickler und monatliche Vorteile vergleichen.',
+    'Compare planos para desenvolvedores individuais e benefícios mensais.',
+  ],
+  payAsYouGoPricingDescription: [
+    'See usage rates for models, hosting, and storage.',
+    '查询模型、主机与存储的使用价格',
+    '查詢模型、主機與儲存的使用價格',
+    'モデル、ホスティング、ストレージの利用料金を確認。',
+    '모델, 호스팅, 스토리지 사용 요금을 확인하세요.',
+    'Узнайте тарифы на модели, хостинг и хранилище.',
+    'Consulta los precios de uso de modelos, alojamiento y almacenamiento.',
+    'Consultez les tarifs des modèles, de l’hébergement et du stockage.',
+    'Nutzungspreise für Modelle, Hosting und Speicher ansehen.',
+    'Consulte os preços de uso de modelos, hospedagem e armazenamento.',
+  ],
   analytics: [
     'Analytics',
     '分析',
@@ -818,7 +866,24 @@ const TEXT = {
   ],
 };
 export type NavigationTextKey = keyof typeof TEXT;
-export function navigationText(locale: string, key: NavigationTextKey): string {
+export type NavigationCopy =
+  | NavigationTextKey
+  | ({ 'en-US': string } & Record<string, string>);
+
+export function isNavigationCopy(value: unknown): value is NavigationCopy {
+  if (typeof value === 'string')
+    return Object.prototype.hasOwnProperty.call(TEXT, value);
+  if (!value || typeof value !== 'object' || !('en-US' in value)) return false;
+  return Object.entries(value).every(
+    ([locale, text]) =>
+      LOCALES.includes(locale) &&
+      typeof text === 'string' &&
+      text.trim().length > 0,
+  );
+}
+
+export function navigationText(locale: string, key: NavigationCopy): string {
+  if (typeof key !== 'string') return key[locale] || key['en-US'];
   const index = LOCALES.indexOf(locale);
   return TEXT[key][index] || TEXT[key][0];
 }
