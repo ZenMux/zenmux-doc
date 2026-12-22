@@ -92,6 +92,8 @@ Container object for the corresponding media, with a single field `url`:
 
 - `url` `string`: the media address. Accepts an http(s) URL, or a `data:<mime>;base64,<data>` Data URI.
 
+Compatible Seedance models also accept approved `asset://` references. [Sync the asset and get its `asset_uri`](/api/platform/assets#seedance), then submit the video job with an inference key from the same account.
+
 ### resolution `string` <span style="color: #666; font-weight: 400; font-size: 14px">Optional</span>
 
 Video resolution, e.g. `480p`, `720p`, `1080p`.

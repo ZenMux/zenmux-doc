@@ -271,6 +271,10 @@ export default defineLoacaleConfig({
               link: "/api/platform/account-cost",
             },
             {
+              text: "Asset Library API",
+              link: "/api/platform/assets",
+            },
+            {
               text: "Get Statistics Timeseries",
               link: "/api/platform/statistics-timeseries",
             },

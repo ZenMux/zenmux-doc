@@ -279,6 +279,10 @@ export default defineLoacaleConfig({
               link: "/zh/api/platform/account-cost",
             },
             {
+              text: "素材库 API",
+              link: "/zh/api/platform/assets",
+            },
+            {
               text: "Get Statistics Timeseries",
               link: "/zh/api/platform/statistics-timeseries",
             },
