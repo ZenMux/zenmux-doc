@@ -91,6 +91,7 @@ const docsSidebar = [
           { text: "Studio-Chat", link: "/zh/guide/studio/studio-chat" },
           { text: "Studio-Image", link: "/zh/guide/studio/studio-image" },
           { text: "Studio-Video", link: "/zh/guide/studio/studio-video" },
+          { text: "素材库使用指南", link: "/zh/guide/studio/asset-library" },
         ],
       },
       {

@@ -11,6 +11,8 @@ head:
 
 用素材库 API 查找和上传文件、修改名称和收藏状态，或将已有素材同步到 Seedance。首次调用可以先查询剩余容量。
 
+要通过控制台管理文件、设置 Studio 自动保存或绑定 Seedance 账户，请参阅[素材库使用指南](/zh/guide/studio/asset-library)。
+
 ::: warning 访问条件
 仅已开通素材库 API 的个人账户所有者可用。请在 [ZenMux 控制台](https://zenmux.ai/platform/management) 创建个人 Management API Key。组织管理密钥、普通推理密钥和 OAuth 令牌均无法调用这些接口。
 :::
@@ -201,6 +203,8 @@ print(asset["asset_id"])
 
 如果存储服务已接收文件，只有确认请求失败，直接重试 `complete`。如果文件已入库，申请时可能返回 `upload: null`，此时跳过表单直传，直接调用 `complete` 获取素材 ID。文件大小与声明不符时可能在直传阶段被拒绝，或在确认时返回 `material_upload_metadata_mismatch` 并释放预留容量。
 
+如果文件尚未上传，且仅表单签名过期，可用原参数和原 `client_request_id` 重试 `initialize`。上传预留仍有效时，接口会返回新表单。若收到 `material_upload_expired`，原上传会话已失效，请换一个新的 `client_request_id`，从申请开始重传。
+
 ## 重命名与收藏
 
 ```http
@@ -277,9 +281,17 @@ curl -sS "$BASE/$ASSET_ID/seedance" \
 
 ## 常见错误
 
+素材库返回业务错误时，查看 JSON 中的 `message`。例如，`400` 可以返回 `{"success":false,"message":"material_management_invalid_cursor","data":null}`。
+
 | HTTP | 处理建议 |
 | --- | --- |
 | `400` | 检查请求字段、游标和 `client_request_id`。更换筛选条件时移除旧游标 |
 | `401` / `403` | 检查 Bearer 密钥是否有效、是否属于个人账户，以及该账户是否有素材库 API 权限 |
 | `404` | 确认使用当前账户的文件 ID。目录、已永久删除的文件和其他账户的文件无法通过详情接口获取 |
 | `429` | 降低请求频率，逐步延长重试间隔 |
+
+| `message` | 下一步 |
+| --- | --- |
+| `material_idempotency_conflict` | 请求 ID 已被另一组参数使用。重试原操作时保持参数一致，新操作使用新 ID |
+| `material_volc_group_not_ready` | 在[控制台绑定 Seedance 账户](/zh/guide/studio/asset-library#seedance)，等待素材组就绪后再提交 |
+| `material_volc_link_exists` | 文件已有同步关联。用原素材库文件的 ID 调用 `GET /assets/{asset_id}/seedance` 查询进度 |

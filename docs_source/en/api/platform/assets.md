@@ -11,6 +11,8 @@ head:
 
 Use the Asset Library API to find and upload files, rename or favorite them, and sync assets to Seedance. Start by checking your available storage.
 
+For the console workflow, see [Using the Asset Library](/guide/studio/asset-library). It covers managing files, configuring Studio auto-save, and binding a Seedance account.
+
 ::: warning Access requirements
 Access is limited to owners of personal accounts with the Asset Library API enabled. Create a personal Management API key in the [ZenMux console](https://zenmux.ai/platform/management). Organization keys, inference keys, and OAuth tokens cannot access these endpoints.
 :::
@@ -201,6 +203,8 @@ print(asset["asset_id"])
 
 If storage accepted the file but confirmation failed, retry `complete` directly. If the file is already stored, initialization can return `upload: null`. Skip the form POST and call `complete` to get the asset ID. A size mismatch can fail during transfer or return `material_upload_metadata_mismatch` at confirmation, releasing the reservation.
 
+If the form signature expires before you upload the file, retry `initialize` with the same parameters and `client_request_id`. You will receive a new form if the storage reservation is still valid. If you receive `material_upload_expired`, start a new upload with a new `client_request_id`.
+
 ## Rename or favorite a file
 
 ```http
@@ -277,9 +281,17 @@ Use an **inference key** from the same account for the [native video generation 
 
 ## Common errors
 
+For an Asset Library error, check the `message` in the JSON response. For example, a `400` response can contain `{"success":false,"message":"material_management_invalid_cursor","data":null}`.
+
 | HTTP | What to check |
 | --- | --- |
 | `400` | Check the request fields, cursor, and `client_request_id`. Drop the old cursor when filters change |
 | `401` / `403` | Verify the Bearer key is valid, belongs to a personal account, and has Asset Library API access |
 | `404` | Use a file ID from the current account. Folders, permanently deleted files, and files in other accounts are unavailable through the detail endpoint |
 | `429` | Reduce the request rate and back off between retries |
+
+| `message` | Next step |
+| --- | --- |
+| `material_idempotency_conflict` | The request ID was used with different parameters. Keep the parameters unchanged when retrying the same operation. Use a new ID for a new operation |
+| `material_volc_group_not_ready` | [Bind a Seedance account in the console](/guide/studio/asset-library#seedance) and wait for the asset group to become ready before submitting |
+| `material_volc_link_exists` | The file is already linked. Call `GET /assets/{asset_id}/seedance` with the original library file ID to check its status |
