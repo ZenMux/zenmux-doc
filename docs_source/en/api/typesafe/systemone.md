@@ -11,10 +11,10 @@ title: Structured Evaluation API (System One)
 head:
   - - meta
     - name: description
-      content: Evaluate text, structured data, and uploaded images with System One to receive Noul, Choice, Score, or Box answers.
+      content: Evaluate text, structured data, and uploaded images, audio, or video with System One to receive Noul, Choice, Score, or Box answers.
   - - meta
     - name: keywords
-      content: Zenmux, API, documentation, systemone, System One, structured evaluation, TypeSafe, multipart/form-data, image upload, Box
+      content: Zenmux, API, documentation, systemone, System One, structured evaluation, TypeSafe, Gemini Decision, multipart/form-data, image upload, audio, video, Box
 ---
 
 # Structured Evaluation (System One)
@@ -36,9 +36,9 @@ Each question is one of four types, and you can mix them in the same request:
 - **noul**: a yes/no judgment; returns the probability that the answer is yes.
 - **choice**: picks one option from a set you define; returns the chosen option and the full probability distribution.
 - **score**: rates along a rubric you define; returns a probability-weighted value across the levels.
-- **box**: locates one target in an image and returns its bounding box coordinates.
+- **box**: locates one target in an image and returns its bounding box coordinates (supported vision models only).
 
-Use `application/json` for text and structured data. To upload images, use `multipart/form-data`, with the JSON parameters in a `request` part and each image in a separate file part.
+Use `application/json` for text and structured data. To upload images, audio, or video, use `multipart/form-data`, with the JSON parameters in a `request` part and each media file in a separate file part.
 
 ## Request Headers
 
@@ -48,7 +48,7 @@ Bearer Token authentication, in the form `Bearer $ZENMUX_API_KEY`.
 
 ### Content-Type `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
-Use `application/json` for text requests and `multipart/form-data; boundary=...` for image uploads.
+Use `application/json` for text requests and `multipart/form-data; boundary=...` for media uploads.
 
 ## Request Parameters
 
@@ -56,13 +56,13 @@ Use `application/json` for text requests and `multipart/form-data; boundary=...`
 
 <div v-show="variant === 'json'" data-request-variant="json">
 
-Send these parameters directly in a JSON request body to evaluate text or structured data. To upload images, select **multipart/form-data**.
+Send these parameters directly in a JSON request body to evaluate text or structured data. To upload images, audio, or video, select **multipart/form-data**.
 
 </div>
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-Send the complete JSON as the first part, named `request`, followed by the image files. Do not send `model`, `state`, or `questions` as separate form fields.
+Send the complete JSON as the first part, named `request`, followed by the image, audio, or video files. Do not send `model`, `state`, or `questions` as separate form fields.
 
 ### request `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
@@ -75,7 +75,7 @@ The serialized JSON parameters, including `model`, `state`, `questions`, and `as
 
 ### model `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
-The model ID to use, in the format `<provider>/<model-name>`, for example `typesafe/jev-latest`.
+The model ID to use, in the format `<provider>/<model-name>`, for example `typesafe/jev-latest` or `google/gemini-decision-2`.
 
 ### state `string, object, or array` <span style="color: #FA6062; font-weight: 400">\*</span>
 
@@ -83,7 +83,7 @@ The content to evaluate. It can be plain text (`string`) or structured data (`ob
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-For images, use an `assets` reference key in a string value. For example, `"state": {"photo": "<image-reference>"}` links to the uploaded file through `assets`.
+For images, audio, or video, use an `assets` reference key in a string value. For example, `"state": {"clip": "<video-reference>"}` links to the uploaded file through `assets`.
 
 </div>
 
@@ -120,19 +120,24 @@ The evaluation criteria, whose shape depends on `type`:
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-### assets `object` <span style="color: #666; font-weight: 400; font-size: 14px"> for image requests </span>
+### assets `object` <span style="color: #666; font-weight: 400; font-size: 14px"> for media requests </span>
 
-A map of image assets, keyed by reference string. Use a UUID for each image. References can appear in `state`, question `instructions`, or `criteria`, as a whole string or within a longer string. Object keys are not replaced.
+A map of media assets, keyed by reference string. Use a unique identifier for each file that will not collide with ordinary text (such as a UUID or `<video:clip>`). References can appear in `state`, question `instructions`, or `criteria`, as a whole string or within a longer string. Object keys are not replaced.
 
 #### assets.\<reference\>.type `string`
 
-The asset type. Set it to `image`.
+The asset type: `image`, `audio`, or `video`. Defaults to `image` when omitted.
+
+- `image`: supported by vision-capable models (such as `typesafe/jev-1.14` and `google/gemini-decision-2`).
+- `audio` / `video`: supported by audio/video-capable models (such as `google/gemini-decision-2`). TypeSafe models currently accept `image` only and return `400` for `audio` or `video`.
 
 #### assets.\<reference\>.part `string`
 
-The file part name for this image. It must exactly match the form-data field used to upload the image, such as `photo-file`. This name and the reference key in `assets` are two different identifiers.
+The file part name for this media asset. It must exactly match the form-data field used to upload the file, such as `photo-file`, `audio-file`, or `video-file`. This name and the reference key in `assets` are two different identifiers.
 
-Every asset must be referenced in a string value in `state`, `instructions`, or `criteria`. Upload an image once and reuse its reference key wherever needed. References are matched as text, so avoid short words such as `cat` that could accidentally match other content.
+Every asset must be referenced in a string value in `state`, `instructions`, or `criteria`. Upload a file once and reuse its reference key wherever needed. References are matched as text, so avoid short words such as `cat` that could accidentally match other content.
+
+> When sending multiple questions to a Google Gemini Decision model, place media references in `state` so every question shares them (or reference the same media in every question). Media referenced privately by only a subset of questions returns `400`.
 
 </div>
 
@@ -140,28 +145,43 @@ Every asset must be referenced in a string value in `state`, `instructions`, or 
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-### \<image-part\> `file` <span style="color: #666; font-weight: 400; font-size: 14px"> image file </span>
+### \<media-part\> `file` <span style="color: #666; font-weight: 400; font-size: 14px"> media file </span>
 
-A PNG or JPEG image, with one part per file. The field name is specified by `assets.<reference>.part`, such as `photo-file`. Each file part must correspond to exactly one asset.
+An image, audio, or video file, with one part per file. The field name is specified by `assets.<reference>.part`, such as `photo-file`, `audio-file`, or `video-file`. Each file part must correspond to exactly one asset. Place media parts after `request`.
 
-Prefer a Content-Type of `image/png` or `image/jpeg`. Place image parts after `request`.
+- **Image parts**: PNG or JPEG; prefer a Content-Type of `image/png` or `image/jpeg`.
+- **Audio / Video parts**: **Must explicitly set a real Content-Type matching `assets.<reference>.type`**. Omitting Content-Type or using `application/octet-stream` returns `400`.
 
 With cURL `-F`, Python `requests` with `files`, or JavaScript `FormData`, let the client generate the outer Content-Type and boundary. Explicitly set the Content-Type of the `request` part itself to `application/json`.
 
-For form-data requests through ZenMux, you do not need to set `TypeSafe-Danger-Zone-Images: true` yourself. ZenMux adds it to the request sent to TypeSafe.
+For form-data image requests through ZenMux, you do not need to set `TypeSafe-Danger-Zone-Images: true` yourself. ZenMux adds it to the request sent to TypeSafe.
 
-::: info Images and Box
-TypeSafe currently labels images and Box as experimental (Dreamer-ready). Formats, limits, and accuracy may change as the upstream service evolves. Box requires a vision model that supports it; the image examples below use `typesafe/jev-1.14`.
+::: info Model Capabilities
+- **TypeSafe (for example `typesafe/jev-1.14`)**: supports images and `box` localization (currently labeled experimental / Dreamer-ready upstream); does not support `audio` or `video`.
+- **Google Gemini Decision (for example `google/gemini-decision-2`)**: supports `image`, `audio`, and `video` (including mixed modalities in one request) with `noul`, `choice`, and `score` questions; does not support `box`.
 :::
 
 ### Form-data Upload Rules
 
 - Part names must be unique, non-empty, and contain no control characters. `request` is reserved for the JSON part.
-- Each image part must be referenced by exactly one asset's `part`. Missing files, unreferenced file parts, or multiple assets pointing to the same part return `400`.
+- Each file part must be referenced by exactly one asset's `part`. Missing files, unreferenced file parts, or multiple assets pointing to the same part return `400`.
 - Image parts also accept `image/jpg`, `application/octet-stream`, or no Content-Type. The actual file must still be PNG or JPEG.
+- Audio and video parts must declare an explicit, supported Content-Type matching `assets.<reference>.type` (for example, `type: "video"` rejects `audio/wav` or `application/octet-stream`) or the request returns `400`.
 - Compressed multipart requests are currently unsupported. Do not set a compression encoding such as `Content-Encoding: gzip`; it returns `415`.
 
-### Image and Request Size Limits
+### Audio and Video Formats and Limits (Google Gemini Decision)
+
+Applies to audio/video-capable models such as `google/gemini-decision-2`. Audio and video can be combined with images in the same multipart request.
+
+| Item | Support / Limit |
+| --- | --- |
+| Supported audio Content-Types | `audio/wav`, `audio/mp3`, `audio/mpeg`, `audio/aiff`, `audio/aac`, `audio/ogg`, `audio/flac`, `audio/m4a`, `audio/opus`, `audio/webm`, `audio/l16`, `audio/alaw`, `audio/mulaw` |
+| Supported video Content-Types | `video/mp4`, `video/mpeg`, `video/mpg`, `video/mov`, `video/quicktime`, `video/avi`, `video/webm`, `video/wmv`, `video/x-flv`, `video/3gpp` |
+| Per-file size | The gateway streams uploads to temporary storage and passes a presigned URL to Google, subject to Google's **15 MB** per-file external URL limit; oversized files return `400` from upstream |
+| Context window | 262,144 tokens across shared text, all media, and all questions (~32 tokens/sec for audio; ~100–300 tokens/sec for video by default) |
+| Multi-question visibility | In multi-question requests, audio and video must be shared in `state` (or referenced by every question); private per-question references return `400` |
+
+### Image and Request Size Limits (TypeSafe / Image-only)
 
 The following limits come from the [TypeSafe image specification](https://docs.typesafe.ai/images#limits). ZenMux checks individual upload sizes and the full multipart request body size. TypeSafe validates image decoding, dimensions, reference expansion, and other upstream limits.
 
@@ -234,11 +254,11 @@ Token usage for this request.
 - `input_tokens` `integer` — the number of tokens consumed by the input.
 - `output_tokens` `integer` — the number of tokens consumed by the output.
 
-Image usage is included in `input_tokens`. Refer to the model's pricing in the [ZenMux model catalog](https://zenmux.ai/models).
+Image, audio, and video input usage is included in `input_tokens` (Google Gemini Decision models generate zero text tokens, so `output_tokens` is always `0`). Refer to the model's pricing in the [ZenMux model catalog](https://zenmux.ai/models).
 
 ## Examples
 
-The examples cover JSON text requests and image uploads. The image example follows TypeSafe's `request` + file part structure and asks both Noul and Box questions. Prepare a `photo.png` containing a red rectangle within the image limits above, and set the `ZENMUX_API_KEY` environment variable. The TypeScript image example uses `fetch`, `FormData`, and `Blob` in Node.js 20+; Python uses `requests`. Response values are illustrative and will vary.
+The examples cover JSON text requests, image uploads (with Box), and audio/video uploads. Prepare the corresponding local files (`photo.png`, `sample.wav`, `sample.mp4`) and set the `ZENMUX_API_KEY` environment variable. The TypeScript examples use `fetch`, `FormData`, and `Blob` in Node.js 20+; Python uses `requests`. Response values are illustrative and will vary.
 
 ::: api-request POST /api/v1/systemone
 
@@ -517,6 +537,160 @@ console.log(await resp.json());
   "usage": {
     "input_tokens": 1162,
     "output_tokens": 40
+  }
+}
+```
+
+```cURL [Audio & Video | Evaluate audio and video with Gemini Decision 2]
+curl https://zenmux.ai/api/v1/systemone \
+  -H "Authorization: Bearer $ZENMUX_API_KEY" \
+  -F 'request={
+  "model": "google/gemini-decision-2",
+  "state": {
+    "call": "<audio:call>",
+    "clip": "<video:clip>"
+  },
+  "assets": {
+    "<audio:call>": {
+      "type": "audio",
+      "part": "audio-file"
+    },
+    "<video:clip>": {
+      "type": "video",
+      "part": "video-file"
+    }
+  },
+  "questions": {
+    "mentions_launch": {
+      "type": "noul",
+      "instructions": "Is the speaker in <audio:call> talking about a product campaign launch?"
+    },
+    "has_fire": {
+      "type": "noul",
+      "instructions": "Does <video:clip> show fire or flames?"
+    }
+  }
+};type=application/json' \
+  -F 'audio-file=@sample.wav;type=audio/wav' \
+  -F 'video-file=@sample.mp4;type=video/mp4'
+```
+
+```Python [Audio & Video | Evaluate audio and video with Gemini Decision 2]
+import json
+import os
+
+import requests
+
+body = {
+    "model": "google/gemini-decision-2",
+    "state": {
+        "call": "<audio:call>",
+        "clip": "<video:clip>",
+    },
+    "assets": {
+        "<audio:call>": {"type": "audio", "part": "audio-file"},
+        "<video:clip>": {"type": "video", "part": "video-file"},
+    },
+    "questions": {
+        "mentions_launch": {
+            "type": "noul",
+            "instructions": "Is the speaker in <audio:call> talking about a product campaign launch?",
+        },
+        "has_fire": {
+            "type": "noul",
+            "instructions": "Does <video:clip> show fire or flames?",
+        },
+    },
+}
+
+with open("sample.wav", "rb") as audio, open("sample.mp4", "rb") as video:
+    resp = requests.post(
+        "https://zenmux.ai/api/v1/systemone",
+        headers={"Authorization": f"Bearer {os.environ['ZENMUX_API_KEY']}"},
+        files=[
+            ("request", (None, json.dumps(body), "application/json")),
+            ("audio-file", ("sample.wav", audio, "audio/wav")),
+            ("video-file", ("sample.mp4", video, "video/mp4")),
+        ],
+        timeout=120,
+    )
+
+resp.raise_for_status()
+print(resp.json())
+```
+
+```TypeScript [Audio & Video | Evaluate audio and video with Gemini Decision 2]
+import { readFile } from "node:fs/promises";
+
+const body = {
+  model: "google/gemini-decision-2",
+  state: {
+    call: "<audio:call>",
+    clip: "<video:clip>",
+  },
+  assets: {
+    "<audio:call>": { type: "audio", part: "audio-file" },
+    "<video:clip>": { type: "video", part: "video-file" },
+  },
+  questions: {
+    mentions_launch: {
+      type: "noul",
+      instructions: "Is the speaker in <audio:call> talking about a product campaign launch?",
+    },
+    has_fire: {
+      type: "noul",
+      instructions: "Does <video:clip> show fire or flames?",
+    },
+  },
+};
+
+const form = new FormData();
+form.append(
+  "request",
+  new Blob([JSON.stringify(body)], { type: "application/json" }),
+  "request.json",
+);
+form.append(
+  "audio-file",
+  new Blob([await readFile("sample.wav")], { type: "audio/wav" }),
+  "sample.wav",
+);
+form.append(
+  "video-file",
+  new Blob([await readFile("sample.mp4")], { type: "video/mp4" }),
+  "sample.mp4",
+);
+
+const resp = await fetch("https://zenmux.ai/api/v1/systemone", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${process.env.ZENMUX_API_KEY}` },
+  body: form,
+});
+
+if (!resp.ok) {
+  throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+}
+console.log(await resp.json());
+```
+
+```json [Audio & Video | Evaluate audio and video with Gemini Decision 2]
+{
+  "model": "google/gemini-decision-2",
+  "answers": {
+    "mentions_launch": {
+      "type": "noul",
+      "noul": 0.9,
+      "confidence": 0.9
+    },
+    "has_fire": {
+      "type": "noul",
+      "noul": 0.99,
+      "confidence": 0.99
+    }
+  },
+  "usage": {
+    "input_tokens": 3748,
+    "output_tokens": 0
   }
 }
 ```

@@ -11,10 +11,10 @@ title: 结构化评估 API（System One）
 head:
   - - meta
     - name: description
-      content: 使用 System One 评估文本、结构化数据和上传图片，返回 Noul、Choice、Score 或 Box 结构化答案。
+      content: 使用 System One 评估文本、结构化数据以及上传的图片、音频和视频，返回 Noul、Choice、Score 或 Box 结构化答案。
   - - meta
     - name: keywords
-      content: Zenmux, API, documentation, systemone, System One, 结构化评估, TypeSafe, multipart/form-data, 图片上传, Box
+      content: Zenmux, API, documentation, systemone, System One, 结构化评估, TypeSafe, Gemini Decision, multipart/form-data, 图片上传, 音频, 视频, Box
 ---
 
 # 结构化评估（System One）
@@ -36,9 +36,9 @@ System One 接口针对一段 `state`（待评估内容），按你定义的一�
 - **noul**：是/否判定，返回答案为“是”的概率。
 - **choice**：从你定义的选项集合中选择其一，返回选中项及完整概率分布。
 - **score**：按你定义的分级标准打分，返回跨各分级的概率加权分值。
-- **box**：定位图片中的一个目标，返回边界框坐标。
+- **box**：定位图片中的一个目标，返回边界框坐标（仅支持的视觉模型可用）。
 
-文本和结构化数据使用 `application/json`；上传图片使用 `multipart/form-data`，将 JSON 参数放在 `request` 分段中，图片作为独立文件分段上传。
+文本和结构化数据使用 `application/json`；上传图片、音频或视频使用 `multipart/form-data`，将 JSON 参数放在 `request` 分段中，媒体文件作为独立文件分段上传。
 
 ## 请求头
 
@@ -48,7 +48,7 @@ Bearer Token 鉴权，格式为 `Bearer $ZENMUX_API_KEY`。
 
 ### Content-Type `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
-文本请求为 `application/json`；图片上传为 `multipart/form-data; boundary=...`。
+文本请求为 `application/json`；媒体上传为 `multipart/form-data; boundary=...`。
 
 ## 请求参数
 
@@ -56,13 +56,13 @@ Bearer Token 鉴权，格式为 `Bearer $ZENMUX_API_KEY`。
 
 <div v-show="variant === 'json'" data-request-variant="json">
 
-将以下参数直接放入 JSON 请求体，适用于文本和结构化数据评估。上传图片请切换到 **multipart/form-data**。
+将以下参数直接放入 JSON 请求体，适用于文本和结构化数据评估。上传图片、音频或视频请切换到 **multipart/form-data**。
 
 </div>
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-将完整 JSON 作为第一个 `request` 分段发送，再依次添加图片文件。不要把 `model`、`state`、`questions` 拆成独立表单字段。
+将完整 JSON 作为第一个 `request` 分段发送，再依次添加图片、音频或视频文件。不要把 `model`、`state`、`questions` 拆成独立表单字段。
 
 ### request `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
@@ -75,7 +75,7 @@ Bearer Token 鉴权，格式为 `Bearer $ZENMUX_API_KEY`。
 
 ### model `string` <span style="color: #FA6062; font-weight: 400">\*</span>
 
-要使用的模型 ID，格式为 `<provider>/<model-name>`，例如 `typesafe/jev-latest`。
+要使用的模型 ID，格式为 `<provider>/<model-name>`，例如 `typesafe/jev-latest` 或 `google/gemini-decision-2`。
 
 ### state `string、object 或 array` <span style="color: #FA6062; font-weight: 400">\*</span>
 
@@ -83,7 +83,7 @@ Bearer Token 鉴权，格式为 `Bearer $ZENMUX_API_KEY`。
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-包含图片时，在字符串值中使用 `assets` 的引用 key。例如 `"state": {"photo": "<图片引用>"}`，再通过 `assets` 将该引用关联到上传文件。
+包含图片、音频或视频时，在字符串值中使用 `assets` 的引用 key。例如 `"state": {"clip": "<视频引用>"}`，再通过 `assets` 将该引用关联到上传文件。
 
 </div>
 
@@ -120,19 +120,24 @@ Box 的 `instructions` 要说明“找什么、在哪张图片里找”，例如
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-### assets `object` <span style="color: #666; font-weight: 400; font-size: 14px"> 图片请求使用 </span>
+### assets `object` <span style="color: #666; font-weight: 400; font-size: 14px"> 媒体请求使用 </span>
 
-图片资源映射，key 为图片引用，建议为每张图片使用一个 UUID。引用可以出现在 `state`、问题的 `instructions` 或 `criteria` 中，既可以是完整字符串，也可以嵌在字符串内部；对象的 key 不会被替换。
+媒体资源映射，key 为资源引用，建议为每个文件使用不易误匹配的唯一标识（如 UUID 或 `<video:clip>`）。引用可以出现在 `state`、问题的 `instructions` 或 `criteria` 中，既可以是完整字符串，也可以嵌在字符串内部；对象的 key 不会被替换。
 
 #### assets.\<reference\>.type `string`
 
-图片资源类型，设为 `image`。
+资源类型，取值为 `image`、`audio` 或 `video`；省略时默认为 `image`。
+
+- `image`：适用于支持视觉输入的模型（如 `typesafe/jev-1.14`、`google/gemini-decision-2`）。
+- `audio` / `video`：适用于支持音视频输入的模型（如 `google/gemini-decision-2`）；TypeSafe 模型当前仅支持 `image`，传入 `audio` 或 `video` 会返回 `400`。
 
 #### assets.\<reference\>.part `string`
 
-该图片对应的文件分段名称，必须与 form-data 中上传图片的字段名完全一致，例如 `photo-file`。它与 `assets` 的引用 key 是两个不同的标识。
+该媒体对应的文件分段名称，必须与 form-data 中上传文件的字段名完全一致，例如 `photo-file`、`audio-file` 或 `video-file`。它与 `assets` 的引用 key 是两个不同的标识。
 
-每个 asset 都必须在 `state`、`instructions` 或 `criteria` 的字符串值中被引用。相同图片只需上传一次；多处使用时重复引用同一个 key。引用是按文本匹配的，避免使用 `cat` 等可能意外匹配正文的短词。
+每个 asset 都必须在 `state`、`instructions` 或 `criteria` 的字符串值中被引用。相同文件只需上传一次；多处使用时重复引用同一个 key。引用是按文本匹配的，避免使用 `cat` 等可能意外匹配正文的短词。
+
+> 使用 Google Gemini Decision 模型发起多道问题时，媒体引用需放在 `state` 中供所有问题共享（或由全部问题共同引用）；仅在部分问题的 `instructions` / `criteria` 中引用的私有媒体会返回 `400`。
 
 </div>
 
@@ -140,28 +145,43 @@ Box 的 `instructions` 要说明“找什么、在哪张图片里找”，例如
 
 <div v-show="variant === 'multipart'" data-request-variant="multipart">
 
-### \<image-part\> `file` <span style="color: #666; font-weight: 400; font-size: 14px"> 图片文件 </span>
+### \<media-part\> `file` <span style="color: #666; font-weight: 400; font-size: 14px"> 媒体文件 </span>
 
-PNG 或 JPEG 图片文件；每张图片使用独立分段。字段名由 `assets.<reference>.part` 指定，例如 `photo-file`。每个文件分段必须且只能对应一个 asset。
+每个图片、音频或视频文件使用独立分段。字段名由 `assets.<reference>.part` 指定，例如 `photo-file`、`audio-file`、`video-file`。每个文件分段必须且只能对应一个 asset，媒体分段放在 `request` 之后。
 
-建议设置 Content-Type 为 `image/png` 或 `image/jpeg`。图片分段放在 `request` 之后。
+- **图片分段**：支持 PNG 或 JPEG，建议设置 Content-Type 为 `image/png` 或 `image/jpeg`。
+- **音频 / 视频分段**：**必须显式设置与 `assets.<reference>.type` 匹配的真实 Content-Type**，不可省略，也不可使用 `application/octet-stream`，否则返回 `400`。
 
 使用 cURL `-F`、Python `requests` 的 `files` 或 JavaScript `FormData` 时，让客户端自动生成外层 `Content-Type` 和 boundary。`request` 分段自身的 Content-Type 必须显式设为 `application/json`。
 
-通过 ZenMux 发送 form-data 请求时，无需手动添加 `TypeSafe-Danger-Zone-Images: true`，ZenMux 会在向 TypeSafe 发起请求时自动添加。
+通过 ZenMux 发送 form-data 图片请求时，无需手动添加 `TypeSafe-Danger-Zone-Images: true`，ZenMux 会在向 TypeSafe 发起请求时自动添加。
 
-::: info 图片与 Box
-TypeSafe 当前将图片与 Box 标记为实验性能力（Dreamer-ready），格式、限制和识别效果可能随上游更新而变化。Box 需要支持该类型的视觉模型；下方图片示例使用 `typesafe/jev-1.14`。
+::: info 模型能力差异
+- **TypeSafe（如 `typesafe/jev-1.14`）**：仅支持图片与 `box` 定位（上游当前标记为实验性能力 Dreamer-ready），不支持 `audio` / `video`。
+- **Google Gemini Decision（如 `google/gemini-decision-2`）**：支持 `image`、`audio`、`video`（支持同请求多模态混传）及 `noul`、`choice`、`score` 三类问题，不支持 `box`。
 :::
 
 ### form-data 上传规则
 
 - 分段名必须唯一、非空，不能包含控制字符；`request` 保留给 JSON 分段。
-- 每个图片分段必须且只能由一个 asset 的 `part` 指向。缺少文件、多传未关联文件或多个 asset 指向同一分段都会返回 `400`。
-- 图片分段也接受 `image/jpg`、`application/octet-stream` 或不设置 Content-Type，实际文件仍须为 PNG/JPEG。
+- 每个文件分段必须且只能由一个 asset 的 `part` 指向。缺少文件、多传未关联文件或多个 asset 指向同一分段都会返回 `400`。
+- 图片分段除 `image/png`、`image/jpeg` 外，也接受 `image/jpg`、`application/octet-stream` 或不设置 Content-Type，实际文件仍须为 PNG/JPEG。
+- 音频与视频分段必须显式声明真实 Content-Type 且与 `assets.<reference>.type` 一致（例如 `type: "video"` 不允许传 `audio/wav` 或 `application/octet-stream`），否则返回 `400`。
 - 当前不支持压缩的 multipart 请求，不要设置 `Content-Encoding: gzip` 等压缩编码，否则返回 `415`。
 
-### 图片与请求大小限制
+### 音频与视频格式及限制（Google Gemini Decision）
+
+适用于 `google/gemini-decision-2` 等支持音视频的模型。音频和视频支持与图片在同一 multipart 请求中混传。
+
+| 项目 | 限制与支持范围 |
+| --- | --- |
+| 支持的音频 Content-Type | `audio/wav`、`audio/mp3`、`audio/mpeg`、`audio/aiff`、`audio/aac`、`audio/ogg`、`audio/flac`、`audio/m4a`、`audio/opus`、`audio/webm`、`audio/l16`、`audio/alaw`、`audio/mulaw` |
+| 支持的视频 Content-Type | `video/mp4`、`video/mpeg`、`video/mpg`、`video/mov`、`video/quicktime`、`video/avi`、`video/webm`、`video/wmv`、`video/x-flv`、`video/3gpp` |
+| 单文件大小 | 网关通过流式暂存并向 Google 提供临时签名链接，单文件受上游外链 **15 MB** 限制；超限时上游会返回 `400` |
+| 上下文窗口 | 262,144 tokens（含共享文本、所有媒体与全部问题）；音频约 32 tokens/秒，视频默认约 100–300 tokens/秒 |
+| 多题可见性 | 同一请求包含多道问题时，音视频必须放在 `state` 中共享（或被所有问题共同引用），否则返回 `400` |
+
+### 图片与请求大小限制（TypeSafe / 纯图片）
 
 以下为 [TypeSafe 图片规范](https://docs.typesafe.ai/images#limits) 中的限制。ZenMux 检查单个上传文件和整个 multipart 请求体的大小；图片解码、尺寸和引用展开等检查由 TypeSafe 完成。
 
@@ -234,11 +254,11 @@ TypeSafe 当前将图片与 Box 标记为实验性能力（Dreamer-ready），�
 - `input_tokens` `integer` — 输入消耗的 Token 数。
 - `output_tokens` `integer` — 输出消耗的 Token 数。
 
-图片用量包含在 `input_tokens` 中。价格以 [ZenMux 模型目录](https://zenmux.ai/models) 中的模型价格为准。
+图片、音频和视频的输入用量均包含在 `input_tokens` 中（Google Gemini Decision 模型不生成文本，因此 `output_tokens` 固定为 `0`）。价格以 [ZenMux 模型目录](https://zenmux.ai/models) 中的模型价格为准。
 
 ## 调用示例
 
-示例提供 JSON 文本请求和图片上传两种用法。图片示例沿用 TypeSafe 的 `request` + 文件分段结构，同时询问 Noul 和 Box。准备符合上方尺寸限制、包含红色矩形的 `photo.png`，并设置环境变量 `ZENMUX_API_KEY`。TypeScript 图片示例使用 Node.js 20+ 的 `fetch`、`FormData` 和 `Blob`；Python 使用 `requests`。响应数值仅作示例，实际结果会变化。
+示例提供 JSON 文本请求、图片上传（含 Box）以及音频/视频上传三种用法。准备对应的本地文件（如 `photo.png`、`sample.wav`、`sample.mp4`），并设置环境变量 `ZENMUX_API_KEY`。TypeScript 示例使用 Node.js 20+ 的 `fetch`、`FormData` 和 `Blob`；Python 使用 `requests`。响应数值仅作示例，实际结果会变化。
 
 ::: api-request POST /api/v1/systemone
 
@@ -517,6 +537,160 @@ console.log(await resp.json());
   "usage": {
     "input_tokens": 1162,
     "output_tokens": 40
+  }
+}
+```
+
+```cURL [音视频 | 使用 Gemini Decision 2 评估音频与视频]
+curl https://zenmux.ai/api/v1/systemone \
+  -H "Authorization: Bearer $ZENMUX_API_KEY" \
+  -F 'request={
+  "model": "google/gemini-decision-2",
+  "state": {
+    "call": "<audio:call>",
+    "clip": "<video:clip>"
+  },
+  "assets": {
+    "<audio:call>": {
+      "type": "audio",
+      "part": "audio-file"
+    },
+    "<video:clip>": {
+      "type": "video",
+      "part": "video-file"
+    }
+  },
+  "questions": {
+    "mentions_launch": {
+      "type": "noul",
+      "instructions": "Is the speaker in <audio:call> talking about a product campaign launch?"
+    },
+    "has_fire": {
+      "type": "noul",
+      "instructions": "Does <video:clip> show fire or flames?"
+    }
+  }
+};type=application/json' \
+  -F 'audio-file=@sample.wav;type=audio/wav' \
+  -F 'video-file=@sample.mp4;type=video/mp4'
+```
+
+```Python [音视频 | 使用 Gemini Decision 2 评估音频与视频]
+import json
+import os
+
+import requests
+
+body = {
+    "model": "google/gemini-decision-2",
+    "state": {
+        "call": "<audio:call>",
+        "clip": "<video:clip>",
+    },
+    "assets": {
+        "<audio:call>": {"type": "audio", "part": "audio-file"},
+        "<video:clip>": {"type": "video", "part": "video-file"},
+    },
+    "questions": {
+        "mentions_launch": {
+            "type": "noul",
+            "instructions": "Is the speaker in <audio:call> talking about a product campaign launch?",
+        },
+        "has_fire": {
+            "type": "noul",
+            "instructions": "Does <video:clip> show fire or flames?",
+        },
+    },
+}
+
+with open("sample.wav", "rb") as audio, open("sample.mp4", "rb") as video:
+    resp = requests.post(
+        "https://zenmux.ai/api/v1/systemone",
+        headers={"Authorization": f"Bearer {os.environ['ZENMUX_API_KEY']}"},
+        files=[
+            ("request", (None, json.dumps(body), "application/json")),
+            ("audio-file", ("sample.wav", audio, "audio/wav")),
+            ("video-file", ("sample.mp4", video, "video/mp4")),
+        ],
+        timeout=120,
+    )
+
+resp.raise_for_status()
+print(resp.json())
+```
+
+```TypeScript [音视频 | 使用 Gemini Decision 2 评估音频与视频]
+import { readFile } from "node:fs/promises";
+
+const body = {
+  model: "google/gemini-decision-2",
+  state: {
+    call: "<audio:call>",
+    clip: "<video:clip>",
+  },
+  assets: {
+    "<audio:call>": { type: "audio", part: "audio-file" },
+    "<video:clip>": { type: "video", part: "video-file" },
+  },
+  questions: {
+    mentions_launch: {
+      type: "noul",
+      instructions: "Is the speaker in <audio:call> talking about a product campaign launch?",
+    },
+    has_fire: {
+      type: "noul",
+      instructions: "Does <video:clip> show fire or flames?",
+    },
+  },
+};
+
+const form = new FormData();
+form.append(
+  "request",
+  new Blob([JSON.stringify(body)], { type: "application/json" }),
+  "request.json",
+);
+form.append(
+  "audio-file",
+  new Blob([await readFile("sample.wav")], { type: "audio/wav" }),
+  "sample.wav",
+);
+form.append(
+  "video-file",
+  new Blob([await readFile("sample.mp4")], { type: "video/mp4" }),
+  "sample.mp4",
+);
+
+const resp = await fetch("https://zenmux.ai/api/v1/systemone", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${process.env.ZENMUX_API_KEY}` },
+  body: form,
+});
+
+if (!resp.ok) {
+  throw new Error(`HTTP ${resp.status}: ${await resp.text()}`);
+}
+console.log(await resp.json());
+```
+
+```json [音视频 | 使用 Gemini Decision 2 评估音频与视频]
+{
+  "model": "google/gemini-decision-2",
+  "answers": {
+    "mentions_launch": {
+      "type": "noul",
+      "noul": 0.9,
+      "confidence": 0.9
+    },
+    "has_fire": {
+      "type": "noul",
+      "noul": 0.99,
+      "confidence": 0.99
+    }
+  },
+  "usage": {
+    "input_tokens": 3748,
+    "output_tokens": 0
   }
 }
 ```
