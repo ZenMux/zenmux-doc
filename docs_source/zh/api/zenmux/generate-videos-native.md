@@ -92,6 +92,8 @@ GET https://zenmux.ai/api/v1/videos/{jobId}
 
 - `url` `string`：媒体地址，支持 http(s) URL，或 `data:<mime>;base64,<data>` 形式的 Data URI。
 
+支持素材库的 Seedance 模型还可使用已审核的 `asset://` 地址。请先[同步素材并获取 `asset_uri`](/zh/api/platform/assets#seedance)，再使用同一账户的推理密钥提交视频任务。
+
 ### resolution `string` <span style="color: #666; font-weight: 400; font-size: 14px">可选</span>
 
 视频分辨率，例如 `480p`、`720p`、`1080p`。

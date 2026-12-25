@@ -77,6 +77,8 @@ In reference image mode, you can enter a prompt alone or upload reference images
 
 ## Uploading Assets
 
+If your account has access to the Asset Library, click **+** in the input area and select **Asset Library** to reuse a saved reference file. Learn how to [upload files, configure auto-save, and prepare Seedance references](/guide/studio/asset-library).
+
 ### Reference Image Generation
 
 After selecting **Reference Image**, the reference image upload entry appears on the left side of the input area.
