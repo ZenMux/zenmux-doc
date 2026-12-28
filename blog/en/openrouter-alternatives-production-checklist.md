@@ -4,8 +4,6 @@ If you’re moving a production app off OpenRouter, ZenMux lets you trace latenc
 
 *Updated December 16, 2026. Live model calls incur API charges. Prices are in USD.*
 
-[Bash test script](../../examples/blog/openrouter-alternatives-production-checklist/)
-
 ## Set up the test account and requests
 
 Start a fresh Bash session in an empty private directory with curl 7.55.0 or later and jq 1.6 or later. Load a [ZenMux Pay As You Go](https://zenmux.ai/docs/guide/pay-as-you-go.html) key into `ZENMUX_API_KEY` and run the blocks in order in the same shell.

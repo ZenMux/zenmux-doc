@@ -4,11 +4,432 @@ The ZenMux key your app uses for GPT can also start a Seedance 2.0 video job on 
 
 *Updated December 16, 2026. The terminal output below comes from local tests with simulated API responses.*
 
-[Video clients and sample requests](../../examples/blog/gpt-api-video-generation-examples/)
-
 ## Quick start
 
-Open a terminal in the directory containing [video.py](../../examples/blog/gpt-api-video-generation-examples/video.py) and [video.mjs](../../examples/blog/gpt-api-video-generation-examples/video.mjs). Use Python 3.10 or later for `video.py` and Node.js 22 or later for `video.mjs`. Both scripts use standard libraries. Set `ZENMUX_API_KEY` to your ZenMux API key in the shell that runs the commands.
+Save the two scripts below as `video.py` and `video.mjs` in the same directory, then open a terminal there. Use Python 3.10 or later for `video.py` and Node.js 22 or later for `video.mjs`. Both scripts use standard libraries. Set `ZENMUX_API_KEY` to your ZenMux API key in the shell that runs the commands.
+
+<details>
+<summary><code>video.py</code></summary>
+
+```python
+#!/usr/bin/env python3
+"""ZenMux video client. Python >=3.10, standard library. Run in a private directory."""
+import base64
+import http.client
+import json
+import os
+import re
+import socket
+import ssl
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.parse import urlsplit
+
+MODEL = "bytedance/doubao-seedance-2.0"
+NATIVE = "https://zenmux.ai/api/v1/videos"
+VERTEX = ("https://zenmux.ai/api/vertex-ai/v1/publishers/"
+          "bytedance/models/doubao-seedance-2.0:")
+JOB, CLIP = Path("job.json"), Path("clip.mp4")
+POLL, RUN, TIMEOUT = 15, 900, 60
+DELAYS = (15, 30, 60)
+RETRY = {429, 500, 502, 503, 504}
+CHECK = "Check submission before starting again"
+LIMIT = 256 * 1024 * 1024  # Per HTTP response, including JSON with inline video.
+
+
+class Stop(Exception):
+    pass
+
+
+def valid(mode, ref):
+    if not isinstance(ref, str) or not ref.strip() or re.search(r"[\s<>]", ref):
+        return False
+    if mode == "native":
+        return bool(re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._~-]*", ref))
+    return mode == "vertex" and "/operations/" in ref and not ref.endswith("/")
+
+
+def save(path, data):
+    # Publish a complete file. Never overwrite an existing video.
+    fd, tmp = tempfile.mkstemp(dir=".")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        if path == JOB:
+            os.replace(tmp, path)
+        else:
+            os.link(tmp, path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
+def request(url, payload, key, timeout):
+    u = urlsplit(url)
+    if u.scheme != "https" or not u.hostname or u.username is not None:
+        raise Stop("Expected an HTTPS video URL")
+    if key and u.netloc != "zenmux.ai":
+        raise Stop("Unexpected API host")
+    headers = {"Accept-Encoding": "identity"}
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    body = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(payload).encode()
+    client = http.client.HTTPSConnection(u.hostname, u.port, timeout=timeout)
+    try:
+        path = (u.path or "/") + ("?" + u.query if u.query else "")
+        client.request("POST" if body else "GET", path, body, headers)
+        r = client.getresponse()
+        if r.status != 200 and not (key and 200 <= r.status < 300):
+            return r.status, b""
+        expected = r.length
+        if expected is not None and expected > LIMIT:
+            raise Stop("HTTP response exceeds 256 MiB")
+        data = r.read(LIMIT + 1)
+        if len(data) > LIMIT:
+            raise Stop("HTTP response exceeds 256 MiB")
+        if expected is not None and len(data) != expected:
+            raise ConnectionError("Incomplete response")
+        return r.status, data
+    finally:
+        client.close()
+
+
+def run(args):
+    deadline = time.monotonic() + RUN
+
+    def pause(seconds):
+        if time.monotonic() + seconds >= deadline:
+            raise Stop("Local time limit reached")
+        time.sleep(seconds)
+
+    def call(url, payload=None, *, create=False, media=False):
+        for i in range(4):
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise Stop("Local time limit reached")
+            try:
+                status, raw = request(url, payload, None if media else key,
+                                      min(TIMEOUT, left))
+            except ssl.SSLCertVerificationError:
+                raise Stop("TLS certificate verification failed") from None
+            except (TimeoutError, ConnectionError, socket.gaierror,
+                    http.client.IncompleteRead, ssl.SSLEOFError):
+                reason = "Connection interrupted or timed out"
+            else:
+                if (media and status == 200) or (not media and 200 <= status < 300):
+                    if media:
+                        return raw
+                    result = json.loads(raw)
+                    if not isinstance(result, dict):
+                        raise Stop("Invalid JSON response")
+                    return result
+                reason = f"HTTP {status}"
+                if status not in RETRY:
+                    raise Stop(reason)
+            if create or i == len(DELAYS):
+                raise Stop(reason)
+            print(f"{reason}. Retry in {DELAYS[i]}s", file=sys.stderr)
+            pause(DELAYS[i])
+
+    if os.path.lexists(CLIP):
+        raise Stop("clip.mp4 exists")
+    saved = os.path.lexists(JOB)
+    if saved:
+        try:
+            state = json.loads(JOB.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            raise Stop(CHECK) from None
+        if not isinstance(state, dict) or not valid(state.get("mode"), state.get("ref")):
+            raise Stop(CHECK)
+        if args:
+            raise Stop("Saved job found. Resume without arguments")
+        mode, ref = state["mode"], state["ref"]
+    elif len(args) == 2 and args[0] in ("native", "vertex") and args[1].strip():
+        mode, prompt = args
+    else:
+        raise Stop('New job: video.py native|vertex "prompt". Resume: video.py')
+    key = os.getenv("ZENMUX_API_KEY", "")
+    if not key or re.search(r"[^\x21-\x7e]", key):
+        raise Stop("Set ZENMUX_API_KEY to a valid key")
+    if not saved:
+        with JOB.open("x", encoding="utf-8") as f:
+            f.write("{}\n")
+            f.flush()
+            os.fsync(f.fileno())
+        if mode == "native":
+            payload = {"model": MODEL, "duration": 5,
+                       "content": [{"type": "text", "text": prompt}]}
+            ref = call(NATIVE, payload, create=True).get("id")
+        else:
+            payload = {"instances": [{"prompt": prompt}],
+                       "parameters": {"durationSeconds": 5}}
+            ref = call(VERTEX + "predictLongRunning", payload, create=True).get("name")
+        if not valid(mode, ref):
+            raise Stop(CHECK)
+        save(JOB, json.dumps({"mode": mode, "ref": ref}).encode())
+    while True:
+        if mode == "native":
+            res = call(NATIVE + "/" + ref)
+            status = res.get("status")
+            if status == "failed":
+                error = res.get("error") or {}
+                raise Stop("Generation failed: " + str(error.get("code", "unknown")))
+            if status not in ("queued", "running", "succeeded"):
+                raise Stop("Unexpected native status")
+            print(status, flush=True)
+            if status == "succeeded":
+                url = (res.get("content") or {}).get("video_url")
+                if not url:
+                    raise Stop("No video")
+                data = call(url, media=True)
+                break
+        else:
+            res = call(VERTEX + "fetchPredictOperation", {"operationName": ref})
+            if "error" in res:
+                raise Stop("Vertex error: " + str(res["error"].get("code", "unknown")))
+            if res.get("done") is True:
+                result = res.get("response") or {}
+                videos = result.get("videos")
+                if not isinstance(videos, list) or not videos:
+                    reasons = result.get("raiMediaFilteredReasons")
+                    raise Stop("No video" + (": " + str(reasons) if reasons else ""))
+                video = videos[0]
+                if video.get("bytesBase64Encoded"):
+                    data = base64.b64decode(video["bytesBase64Encoded"], validate=True)
+                elif video.get("gcsUri"):
+                    data = call(video["gcsUri"], media=True)
+                else:
+                    raise Stop("No video")
+                break
+            if "done" in res and res["done"] is not False:
+                raise Stop("Unexpected Vertex status")
+            print("pending", flush=True)
+        pause(POLL)
+    if len(data) < 12 or data[4:8] != b"ftyp":
+        raise Stop("Missing MP4 header")
+    save(CLIP, data)
+    print("clip.mp4")
+
+
+if __name__ == "__main__":
+    try:
+        run(sys.argv[1:])
+    except Stop as err:
+        sys.exit(str(err))
+    except (OSError, ValueError, TypeError, AttributeError, http.client.HTTPException) as err:
+        sys.exit(f"{type(err).__name__}: check the response and local files")
+```
+
+</details>
+
+<details>
+<summary><code>video.mjs</code></summary>
+
+```javascript
+#!/usr/bin/env node
+// ZenMux video client. Node.js >=22. Run in a private directory.
+import fs from 'node:fs'
+import https from 'node:https'
+import { randomUUID } from 'node:crypto'
+import { setTimeout as sleep } from 'node:timers/promises'
+
+const MODEL = 'bytedance/doubao-seedance-2.0'
+const NATIVE = 'https://zenmux.ai/api/v1/videos'
+const VERTEX = 'https://zenmux.ai/api/vertex-ai/v1/publishers/bytedance/models/doubao-seedance-2.0:'
+const JOB = 'job.json', CLIP = 'clip.mp4'
+const POLL = 15, RUN = 900, TIMEOUT = 60
+const DELAYS = [15, 30, 60]
+const RETRY = new Set([429, 500, 502, 503, 504])
+const CHECK = 'Check submission before starting again'
+const LIMIT = 256 * 1024 * 1024
+const transient = new Set(['ABORT_ERR', 'EAI_AGAIN', 'ENOTFOUND', 'ETIMEDOUT',
+  'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ERR_STREAM_PREMATURE_CLOSE'])
+
+class Stop extends Error {}
+
+function valid(mode, ref) {
+  if (typeof ref !== 'string' || !ref || /[\s<>]/.test(ref)) return false
+  if (mode === 'native') return /^[A-Za-z0-9_-][A-Za-z0-9._~-]*$/.test(ref)
+  return mode === 'vertex' && ref.includes('/operations/') && !ref.endsWith('/')
+}
+
+function exists(file) {
+  return fs.lstatSync(file, { throwIfNoEntry: false }) !== undefined
+}
+
+function save(file, data) {
+  const tmp = '.' + randomUUID()
+  fs.writeFileSync(tmp, data, { flag: 'wx', mode: 0o600, flush: true })
+  try {
+    if (file === JOB) fs.renameSync(tmp, file)
+    else fs.linkSync(tmp, file) // Never replace an existing video.
+  } finally {
+    fs.rmSync(tmp, { force: true })
+  }
+}
+
+function request(url, payload, key, timeout) {
+  const target = new URL(url)
+  if (target.protocol !== 'https:' || target.username || target.password)
+    throw new Stop('Expected an HTTPS video URL')
+  if (key && target.host !== 'zenmux.ai') throw new Stop('Unexpected API host')
+  const headers = { 'Accept-Encoding': 'identity' }
+  if (key) headers.Authorization = 'Bearer ' + key
+  const body = payload ? JSON.stringify(payload) : undefined
+  if (body) {
+    headers['Content-Type'] = 'application/json'
+    headers['Content-Length'] = Buffer.byteLength(body)
+  }
+  const signal = AbortSignal.timeout(Math.max(1, Math.floor(timeout)))
+  return new Promise((resolve, reject) => {
+    const req = https.request(target, {
+      method: body ? 'POST' : 'GET', headers, signal, agent: false
+    }, res => {
+      const status = res.statusCode
+      res.on('error', reject)
+      if (status !== 200 && !(key && status >= 200 && status < 300)) {
+        resolve({ status })
+        res.destroy()
+        return
+      }
+      let size = 0
+      const chunks = []
+      res.on('data', chunk => {
+        size += chunk.length
+        if (size > LIMIT) {
+          reject(new Stop('HTTP response exceeds 256 MiB'))
+          res.destroy()
+        } else chunks.push(chunk)
+      })
+      res.on('end', () => resolve({ status, raw: Buffer.concat(chunks) }))
+    })
+    req.on('error', reject)
+    req.end(body)
+  })
+}
+
+async function run(args) {
+  const deadline = performance.now() + RUN * 1000
+  async function pause(seconds) {
+    if (performance.now() + seconds * 1000 >= deadline)
+      throw new Stop('Local time limit reached')
+    await sleep(seconds * 1000)
+  }
+
+  async function call(url, payload, { create = false, media = false } = {}) {
+    for (let i = 0; i < 4; i++) {
+      const left = deadline - performance.now()
+      if (left <= 0) throw new Stop('Local time limit reached')
+      let reason
+      try {
+        const { status, raw } = await request(url, payload, media ? null : key,
+          Math.min(TIMEOUT * 1000, left))
+        if (raw) {
+          if (media) return raw
+          const result = JSON.parse(raw.toString('utf8'))
+          if (!result || typeof result !== 'object' || Array.isArray(result))
+            throw new Stop('Invalid JSON response')
+          return result
+        }
+        reason = 'HTTP ' + status
+        if (!RETRY.has(status)) throw new Stop(reason)
+      } catch (err) {
+        if (!transient.has(err.code)) throw err
+        reason = 'Connection interrupted or timed out'
+      }
+      if (create || i === DELAYS.length) throw new Stop(reason)
+      console.error(reason + '. Retry in ' + DELAYS[i] + 's')
+      await pause(DELAYS[i])
+    }
+  }
+
+  if (exists(CLIP)) throw new Stop('clip.mp4 exists')
+  const saved = exists(JOB)
+  let mode, ref, prompt
+  if (saved) {
+    let state
+    try { state = JSON.parse(fs.readFileSync(JOB, 'utf8')) }
+    catch { throw new Stop(CHECK) }
+    if (!valid(state?.mode, state?.ref)) throw new Stop(CHECK)
+    if (args.length) throw new Stop('Saved job found. Resume without arguments')
+    mode = state.mode
+    ref = state.ref
+  } else if (args.length === 2 && ['native', 'vertex'].includes(args[0]) && args[1].trim()) {
+    mode = args[0]
+    prompt = args[1]
+  } else throw new Stop('New job: video.mjs native|vertex "prompt". Resume: video.mjs')
+
+  const key = process.env.ZENMUX_API_KEY
+  if (!key || /[^\x21-\x7e]/.test(key)) throw new Stop('Set ZENMUX_API_KEY to a valid key')
+  if (!saved) {
+    fs.writeFileSync(JOB, '{}\n', { flag: 'wx', mode: 0o600, flush: true })
+    if (mode === 'native') {
+      const payload = { model: MODEL, duration: 5, content: [{ type: 'text', text: prompt }] }
+      ref = (await call(NATIVE, payload, { create: true })).id
+    } else {
+      const payload = { instances: [{ prompt }], parameters: { durationSeconds: 5 } }
+      ref = (await call(VERTEX + 'predictLongRunning', payload, { create: true })).name
+    }
+    if (!valid(mode, ref)) throw new Stop(CHECK)
+    save(JOB, JSON.stringify({ mode, ref }))
+  }
+
+  let data
+  while (true) {
+    if (mode === 'native') {
+      const res = await call(NATIVE + '/' + ref)
+      if (res.status === 'failed') throw new Stop('Generation failed: ' + (res.error?.code ?? 'unknown'))
+      if (!['queued', 'running', 'succeeded'].includes(res.status))
+        throw new Stop('Unexpected native status')
+      console.log(res.status)
+      if (res.status === 'succeeded') {
+        if (!res.content?.video_url) throw new Stop('No video')
+        data = await call(res.content.video_url, undefined, { media: true })
+        break
+      }
+    } else {
+      const res = await call(VERTEX + 'fetchPredictOperation', { operationName: ref })
+      if ('error' in res) throw new Stop('Vertex error: ' + (res.error?.code ?? 'unknown'))
+      if (res.done === true) {
+        const videos = res.response?.videos
+        if (!Array.isArray(videos) || !videos.length) {
+          const reasons = res.response?.raiMediaFilteredReasons
+          throw new Stop('No video' + (reasons?.length ? ': ' + JSON.stringify(reasons) : ''))
+        }
+        const video = videos[0]
+        if (video.bytesBase64Encoded) {
+          const b64 = video.bytesBase64Encoded
+          if (typeof b64 !== 'string' || b64.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(b64))
+            throw new Stop('Invalid Base64')
+          data = Buffer.from(b64, 'base64')
+        } else if (video.gcsUri) data = await call(video.gcsUri, undefined, { media: true })
+        else throw new Stop('No video')
+        break
+      }
+      if ('done' in res && res.done !== false) throw new Stop('Unexpected Vertex status')
+      console.log('pending')
+    }
+    await pause(POLL)
+  }
+  if (data.length < 12 || !data.subarray(4, 8).equals(Buffer.from('ftyp')))
+    throw new Stop('Missing MP4 header')
+  save(CLIP, data)
+  console.log(CLIP)
+}
+
+run(process.argv.slice(2)).catch(err => {
+  console.error(err instanceof Stop ? err.message : err.name + ': check the response and local files')
+  process.exitCode = 1
+})
+```
+
+</details>
 
 Run one of the following Bash commands from that directory. Each command starts a separate, billable five-second video job. The two directories keep each job’s files together.
 

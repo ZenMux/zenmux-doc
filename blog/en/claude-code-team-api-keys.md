@@ -6,8 +6,6 @@ Everyone who clones the repository shares the same Claude Code rule for git push
 
 *Updated December 16, 2026.*
 
-[Launch script and example settings](../../examples/blog/claude-code-team-api-keys/)
-
 ## Claude Code API Key Setup
 
 Before you start, install Claude Code and open a Bash terminal. Your ZenMux organization needs a positive Pay As You Go balance because the test prompt uses a paid API call.
@@ -176,8 +174,6 @@ Create a separate ZenMux organization key for that repository and set its Credit
 같은 저장소를 클론한 개발자들은 Claude Code에서 git push를 실행할 때 같은 규칙을 따르지만, API 키는 각자 발급받아 씁니다. [ZenMux 조직 키](https://zenmux.ai/docs/guide/organization.html)를 사용하면 회사가 하나의 Pay As You Go 잔액으로 모든 세션 비용을 결제하고 관리자는 멤버별로 지출 한도를 설정할 수 있습니다. 공통 규칙은 .claude/settings.json에 넣고 각자의 키는 시크릿 매니저에 보관합니다.
 
 *2026년 12월 16일 업데이트*
-
-[실행 스크립트와 설정 예제](../../examples/blog/claude-code-team-api-keys/)
 
 ### Claude Code API 키 설정
 

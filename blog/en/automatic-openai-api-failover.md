@@ -4,8 +4,6 @@ With ZenMux, you can set a different failover policy for each request to the sam
 
 *Updated December 16, 2026.*
 
-[Failover scripts and sample request](../../examples/blog/automatic-openai-api-failover/)
-
 ## Failover triggers across six AI gateways
 
 The table covers errors that occur before a gateway starts returning a response, with fallback enabled. “Unspecified” means the documentation gives no separate rule for that error.

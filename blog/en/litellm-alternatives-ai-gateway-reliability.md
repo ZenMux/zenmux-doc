@@ -6,8 +6,6 @@ When testing LiteLLM alternatives, simulate a provider outage and check for miss
 
 *Updated December 16, 2026.*
 
-[Sample test tickets](../../examples/blog/litellm-alternatives-ai-gateway-reliability/)
-
 ## AI Gateway Health Checks
 
 A gateway can pass every health check and still leave a ticket unassigned. In staging, connect test queues to the same classifier, parser and assignment rules you use in production. Copy the checklist into a GitHub issue and run it once on each gateway.
@@ -186,8 +184,6 @@ Stop it once it receives no new requests and every outstanding task has finished
 LiteLLM の移行先を選ぶ際は、プロバイダーの障害を想定したテストを行い、処理の漏れや重複がないか確認します。分類器と振り分けルールはアプリ側に残したまま、プロバイダーの切り替えをプラットフォーム側で行いたい場合は、ZenMux が向いています。両方のゲートウェイが同じ OpenAI 互換のリクエスト形式とモデル ID に対応していれば、base_url と API キーを変更するだけで [ZenMux に接続できます](https://zenmux.ai/docs/guide/quickstart.html)。
 
 *2026 年 12 月 16 日更新。*
-
-[テスト用のチケット例](../../examples/blog/litellm-alternatives-ai-gateway-reliability/)
 
 ### AI ゲートウェイのヘルスチェック
 

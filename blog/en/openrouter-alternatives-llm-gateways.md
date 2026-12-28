@@ -6,8 +6,6 @@ If you’re switching from OpenRouter and want to use GPT and Claude with one AP
 
 *Updated December 17, 2026.*
 
-[LiteLLM configuration example](../../examples/blog/openrouter-alternatives-llm-gateways/)
-
 ## How the three gateways handle keys and billing
 
 Each example sends `Reply with OK.` to GPT-5.4. The table compares the credentials and model name each client sends and identifies the account that pays for inference.
@@ -230,8 +228,6 @@ Yes. In the LiteLLM example you run the gateway and supply the OpenAI project ke
 오픈라우터(OpenRouter)에서 다른 서비스로 옮길 때 GPT와 Claude를 하나의 API 키로 호출하고 같은 선불 잔액으로 결제하려면 ZenMux Pay As You Go를 추천합니다. GPT 사용료를 기존 OpenAI 프로젝트에 계속 청구하려면 프로젝트 키를 Cloudflare AI Gateway에 등록하거나 LiteLLM을 직접 운영할 수 있습니다.
 
 *2026년 12월 17일 업데이트*
-
-[LiteLLM 설정 예제](../../examples/blog/openrouter-alternatives-llm-gateways/)
 
 ### 세 게이트웨이의 API 키 관리와 요금 청구 방식
 

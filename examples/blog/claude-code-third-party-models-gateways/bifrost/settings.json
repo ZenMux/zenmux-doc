@@ -1,7 +1,0 @@
-{
-  "model": "openai/gpt-5.5",
-  "env": {
-    "ANTHROPIC_BASE_URL": "http://localhost:8080/anthropic",
-    "ANTHROPIC_API_KEY": ""
-  }
-}

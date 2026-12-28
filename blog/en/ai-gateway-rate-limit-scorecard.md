@@ -6,8 +6,6 @@ ZenMux lets you cap traffic by API key and switch providers without changing mod
 
 *Updated December 16, 2026.*
 
-[Provider routing example](../../examples/blog/ai-gateway-rate-limit-scorecard/)
-
 ## AI Gateway Rate Limit Comparison
 
 The scorecard compares how five gateways handle upstream rate limits, distribute requests across keys and switch providers. The last two columns cover self-hosting and the role of Redis in each setup.
@@ -173,8 +171,6 @@ Compare the model ID in the response with the one you sent. Then look up the req
 ZenMuxでは API キーごとに送信量の上限を設定でき、モデルを変えずにプロバイダーを切り替えられます。処理能力が不足すると、ルーティング設定で許可した別のプロバイダーに自動で切り替わります。モデルがレート制限に達した場合は、代替モデルで再試行するよう設定することもできます。
 
 *2026年12月16日更新。*
-
-[プロバイダーのルーティング設定例](../../examples/blog/ai-gateway-rate-limit-scorecard/)
 
 ### AI ゲートウェイ 5 社のレート制限対策
 

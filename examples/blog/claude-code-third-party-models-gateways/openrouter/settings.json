@@ -1,8 +1,0 @@
-{
-  "model": "openai/gpt-5.4",
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://openrouter.ai/api",
-    "ANTHROPIC_API_KEY": "",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "openai/gpt-5.4"
-  }
-}

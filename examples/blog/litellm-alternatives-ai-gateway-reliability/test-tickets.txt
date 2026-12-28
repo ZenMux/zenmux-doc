@@ -1,3 +1,0 @@
-Return exactly one category: billing or access.
-invoice: I need a copy of last month's invoice.
-login: My sign-in link expired before I could use it.
