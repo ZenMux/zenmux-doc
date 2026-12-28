@@ -1,0 +1,10 @@
+{
+  "model": "sonnet",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://zenmux.ai/api/anthropic",
+    "ANTHROPIC_API_KEY": "",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek/deepseek-v4.1-flash",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "openai/gpt-5.4",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "google/gemini-4-carbon"
+  }
+}

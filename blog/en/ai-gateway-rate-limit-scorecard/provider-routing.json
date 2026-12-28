@@ -1,0 +1,11 @@
+{
+  "provider": {
+    "routing": {
+      "type": "order",
+      "providers": [
+        "anthropic/anthropic_endpoint",
+        "google-vertex/VertexAIAnthropic"
+      ]
+    }
+  }
+}

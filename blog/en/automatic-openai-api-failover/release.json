@@ -1,0 +1,9 @@
+{
+  "model": "openai/gpt-4.1-mini",
+  "provider": {"fallback": "google/gemini-2.5-flash"},
+  "messages": [
+    {"role": "system", "content": "Return only the stable version number."},
+    {"role": "user", "content": "Previous: 1.0. Stable: 1.1. Preview: 1.2."}
+  ],
+  "stream": false
+}

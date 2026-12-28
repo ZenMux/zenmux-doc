@@ -1,0 +1,5 @@
+checked,model,provider,uncached_low,uncached_high,read_low,read_high,output_low,output_high,terms
+2026-12-16,deepseek/deepseek-v4.1-flash,deepseek,0.075,0.15,0.0015,0.003,0.30,0.60,50% discount applied
+2026-12-16,deepseek/deepseek-v4.1-flash,alibaba,0.075,0.15,0.0075,0.015,0.30,0.60,50% discount applied
+2026-12-16,deepseek/deepseek-v4-pro,deepseek,0.66,1.32,0.022,0.044,1.98,3.96,listed
+2026-12-16,deepseek/deepseek-v3.2,siliconflow,0.293,0.293,0.0293,0.0293,0.4395,0.4395,listed
