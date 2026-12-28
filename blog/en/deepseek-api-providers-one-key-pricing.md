@@ -4,6 +4,8 @@ With the 50% discount on ZenMux, DeepSeek V4.1 Flash cost $0.075 to $0.15 per mi
 
 *Prices checked December 16, 2026. All rates are in US dollars per million tokens.*
 
+[Price calculator and data](../../examples/blog/deepseek-api-providers-one-key-pricing/)
+
 ## Quick start
 
 Save `estimate.py` and `prices.csv` in the same directory. Run the commands below from that directory with Python 3.10 or later. The calculator runs offline using the Python standard library and needs no API key.

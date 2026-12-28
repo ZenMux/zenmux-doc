@@ -4,9 +4,11 @@ The ZenMux key your app uses for GPT can also start a Seedance 2.0 video job on 
 
 *Updated December 16, 2026. The terminal output below comes from local tests with simulated API responses.*
 
+[Video clients and sample requests](../../examples/blog/gpt-api-video-generation-examples/)
+
 ## Quick start
 
-Open a terminal in the directory containing [video.py](video.py) and [video.mjs](video.mjs). Use Python 3.10 or later for `video.py` and Node.js 22 or later for `video.mjs`. Both scripts use standard libraries. Set `ZENMUX_API_KEY` to your ZenMux API key in the shell that runs the commands.
+Open a terminal in the directory containing [video.py](../../examples/blog/gpt-api-video-generation-examples/video.py) and [video.mjs](../../examples/blog/gpt-api-video-generation-examples/video.mjs). Use Python 3.10 or later for `video.py` and Node.js 22 or later for `video.mjs`. Both scripts use standard libraries. Set `ZENMUX_API_KEY` to your ZenMux API key in the shell that runs the commands.
 
 Run one of the following Bash commands from that directory. Each command starts a separate, billable five-second video job. The two directories keep each job’s files together.
 

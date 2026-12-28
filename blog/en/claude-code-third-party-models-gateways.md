@@ -4,19 +4,21 @@ With the ZenMux profile in this repository, a single [Pay As You Go key](https:/
 
 *Updated December 16, 2026.*
 
+[Launcher and gateway profiles](../../examples/blog/claude-code-third-party-models-gateways/)
+
 ## Claude Code Gateway Settings at a Glance
 
 The table lists the settings file, credential and model selection method for each gateway:
 
 | Gateway | Settings file | Credential | Model selection |
 |---|---|---|---|
-| ZenMux | [`zenmux/settings.json`](zenmux/settings.json) | Pay As You Go key | Three aliases, starting on GPT-5.4 |
-| OpenRouter | [`openrouter/settings.json`](openrouter/settings.json) | API key | Catalog ID or Sonnet alias |
-| LiteLLM | [`litellm/settings.json`](litellm/settings.json) | Virtual key | Proxy model name or model discovery |
-| Portkey | [`portkey/settings.json`](portkey/settings.json) | API key and provider slug | Provider header and model ID |
-| Bifrost | [`bifrost/settings.json`](bifrost/settings.json) | Static virtual key | Provider prefix in the model ID |
-| Vercel AI Gateway | [`vercel/settings.json`](vercel/settings.json) | AI Gateway key | Model picker |
-| claude-code-router | [`claude-code-router/settings.json`](claude-code-router/settings.json) | Local client key | Local provider and model name |
+| ZenMux | [`zenmux/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/zenmux/settings.json) | Pay As You Go key | Three aliases, starting on GPT-5.4 |
+| OpenRouter | [`openrouter/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/openrouter/settings.json) | API key | Catalog ID or Sonnet alias |
+| LiteLLM | [`litellm/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/litellm/settings.json) | Virtual key | Proxy model name or model discovery |
+| Portkey | [`portkey/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/portkey/settings.json) | API key and provider slug | Provider header and model ID |
+| Bifrost | [`bifrost/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/bifrost/settings.json) | Static virtual key | Provider prefix in the model ID |
+| Vercel AI Gateway | [`vercel/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/vercel/settings.json) | AI Gateway key | Model picker |
+| claude-code-router | [`claude-code-router/settings.json`](../../examples/blog/claude-code-third-party-models-gateways/claude-code-router/settings.json) | Local client key | Local provider and model name |
 
 ZenMux accepts Claude Code requests at its Anthropic-compatible endpoint. For profiles that use `localhost` or `127.0.0.1`, start the local gateway first. Anthropic’s technical support for Claude Code gateways doesn’t cover routing requests to non-Claude models.
 
@@ -24,7 +26,7 @@ ZenMux accepts Claude Code requests at its Anthropic-compatible endpoint. For pr
 
 ### Step 1. Create a throwaway project
 
-Open Bash in the directory containing [launch.py](launch.py) and the seven profile directories. You’ll need Python 3.9 or later and the Claude Code CLI. These commands save the path to the profiles and create a temporary directory with a two-line file.
+Open Bash in the directory containing [launch.py](../../examples/blog/claude-code-third-party-models-gateways/launch.py) and the seven profile directories. You’ll need Python 3.9 or later and the Claude Code CLI. These commands save the path to the profiles and create a temporary directory with a two-line file.
 
 ```bash
 python3 --version

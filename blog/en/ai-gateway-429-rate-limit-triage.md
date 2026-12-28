@@ -6,6 +6,8 @@ A 429 response can mean traffic rose too quickly or spending reached a cap. Run 
 
 *Updated December 16, 2026.*
 
+[HTTP 429 script and sample response](../../examples/blog/ai-gateway-429-rate-limit-triage/)
+
 ## A ZenMux 429 response
 
 ZenMux can return the same [rate_limit error](https://zenmux.ai/docs/guide/advanced/error-codes.html) for a gateway limit and an upstream provider limit.
@@ -198,17 +200,19 @@ No. Retry a temporary limit if the wait fits within your deadline. If you’ve r
 
 No. The limit applies to the key across providers. Adjust the combined request or token rate of all workers sharing that key.
 
+---
+
 <a id="ja"></a>
 
-# AIゲートウェイのレート制限対策：HTTP 429エラーの切り分けと再試行（2026年版）
-
-[English](README.md) | 日本語
+## AIゲートウェイのレート制限対策：HTTP 429エラーの切り分けと再試行（2026年版）
 
 リクエストが急増したときも、支出が上限に達したときも、HTTP 429が返ることがあります。triage429.pyを使うと、1件のレスポンスに含まれるエラーコードとヘッダーをオフラインで調べられます。[ZenMuxのPay As You Go](https://zenmux.ai/docs/guide/pay-as-you-go.html)では、初期設定でリクエストのレートや同時実行数に上限はありません。共有キーでEnable LimitsをオンにしてRPMやTPMの上限を設定した場合は、複数のワーカーの合計でその上限に達することがあります。
 
 *2026年12月16日更新。*
 
-## ZenMuxの429エラーの例
+[HTTP 429 の調査スクリプトとサンプルレスポンス](../../examples/blog/ai-gateway-429-rate-limit-triage/)
+
+### ZenMuxの429エラーの例
 
 ZenMuxでは、ゲートウェイ側とプロバイダー側のどちらで制限がかかっても、次のような[rate_limitエラー](https://zenmux.ai/docs/guide/advanced/error-codes.html)が返ることがあります。
 
@@ -232,7 +236,7 @@ JSON
 python3 triage429.py zenmux sample.headers sample.json
 ```
 
-### 想定される出力
+#### 想定される出力
 
 ```json
 {
@@ -248,7 +252,7 @@ python3 triage429.py zenmux sample.headers sample.json
 
 この例では、エラーの種類は分かりますが、どこで制限がかかったかは特定できないため、layerはundeterminedになります。保存したヘッダーにX-ZenMux-RequestIdが含まれていれば、出力のheadersでその値を確認できます。
 
-## 保存したレスポンスをtriage429.pyで調べる方法
+### 保存したレスポンスをtriage429.pyで調べる方法
 
 第1引数に送信先を指定し、続けて同じリクエストで保存したヘッダーと本文のファイルを渡します。スクリプトはPythonの標準ライブラリだけで動作し、外部と通信しません。
 
@@ -266,7 +270,7 @@ python3 triage429.py zenmux response.headers response.json
 | cloudflare | Cloudflare AI Gateway | Unified Billingのエラーコード2018 |
 | other | その他のゲートウェイ、または送信先が不明 | 判定結果はundetermined |
 
-### curlでレスポンスを保存する方法
+#### curlでレスポンスを保存する方法
 
 普段使っているcurlコマンドに次のオプションを追加します。アプリ側で再試行する場合は、リクエストを送るたびに保存先のファイル名を変えてください。
 
@@ -280,7 +284,7 @@ python3 triage429.py zenmux response.headers response.json
 
 保存したファイルはアクセスを制限したディレクトリで管理してください。ヘッダーにはCookie、エラーメッセージにはユーザーの入力が含まれることがあります。スクリプトはCookieとメッセージ本文を出力しませんが、リクエストIDは出力に含まれる場合があります。
 
-## APIキー、ゲートウェイ、プロバイダー別のエラーコード
+### APIキー、ゲートウェイ、プロバイダー別のエラーコード
 
 layerには、制限がかかった箇所を示すkey、gateway、providerのいずれかが入ります。レスポンスから判別できない場合はundeterminedになります。次に確認する項目はactionに表示されます。
 
@@ -295,11 +299,11 @@ layerには、制限がかかった箇所を示すkey、gateway、providerのい
 | Anthropic<br>enforced_spend_limit_reached | provider | 支出制限が解除されるまで呼び出しを休止します。 |
 | Anthropic<br>ramp_limit_exceeded | provider | 送信頻度を下げてから、徐々に戻します。 |
 
-### CloudflareのUnified Billing
+#### CloudflareのUnified Billing
 
 Cloudflareのエラーコード2018は、同じアカウント内の全ゲートウェイで共有する上限に達したことを示します。送信先を同じアカウントの別のゲートウェイに変えても、同じ利用枠を消費します。
 
-### OpenAI APIキーの月間支出上限
+#### OpenAI APIキーの月間支出上限
 
 OpenAIのプロジェクトで発行したAPIキーが月間支出上限に達した場合を試します。先ほどのステータス行を使い、次のエラーコードを新しいファイルに保存します。
 
@@ -310,7 +314,7 @@ python3 triage429.py openai sample.headers key.json
 
 この例では "layer": "key" が返ります。organization_spend_limit_exceededまたはproject_spend_limit_exceededの場合は "layer": "provider" になります。上限は組織またはプロジェクト全体に適用されるため、同じ組織やプロジェクト内でキーを追加しても、その上限は変わりません。
 
-### Anthropic Messages API
+#### Anthropic Messages API
 
 Anthropicでは、トラフィックが急増したときも、月間支出上限に達したときもrate_limit_errorが返ることがあります。Messages APIではerror.details.error_codeを確認します。Retry-Afterヘッダーがないという情報だけでは、どちらの制限かは判別できません。
 
@@ -330,7 +334,7 @@ python3 triage429.py anthropic sample.headers spend.json
 
 同じ項目がramp_limit_exceededなら、リクエストの急増を受けてAnthropicが制限をかけています。送信頻度を下げ、徐々に戻してください。
 
-## レート制限ヘッダーと再試行のタイミング
+### レート制限ヘッダーと再試行のタイミング
 
 OpenAIのリセット値は回復までの時間を、Anthropicのリセット値は回復する時刻を表します。スクリプトはヘッダー名を小文字にそろえ、値は元のまま出力します。
 
@@ -347,7 +351,7 @@ OpenAIのリセット値は回復までの時間を、Anthropicのリセット�
 
 プロジェクトにトークン上限がある場合、OpenAIはx-ratelimit-remaining-project-tokensとx-ratelimit-reset-project-tokensを返すことがあります。組織全体には余裕があっても、特定のプロジェクトではすでに上限に達している場合があります。
 
-### Retry-Afterの読み方
+#### Retry-Afterの読み方
 
 一時的なレート制限でRetry-Afterに秒数が指定されている場合は、レスポンスを受け取った時点から数えます。日時が指定されている場合は、その時刻まで待ちます。一時的な制限で待ち時間の指定がない場合は、待ち時間に上限を設け、ランダムなばらつきを加えながら再試行の間隔を指数的に延ばします。
 
@@ -357,7 +361,7 @@ OpenAIのリセット値は回復までの時間を、Anthropicのリセット�
 
 再試行はアプリかSDKのどちらか一方で管理します。すべての試行に共通の期限を設け、次の呼び出しを終える時間が残っていなければ打ち切ります。
 
-## ZenMuxのキー別上限とプロバイダーの切り替え
+### ZenMuxのキー別上限とプロバイダーの切り替え
 
 triage429.pyでZenMuxのレスポンスを調べてundeterminedと出たら、リクエストログとキーの設定を照合します。上限を設定したキーを複数のワーカーが共有していると、あるワーカーは最初の1件で429を受け取ることがあります。
 
@@ -366,36 +370,36 @@ triage429.pyでZenMuxのレスポンスを調べてundeterminedと出たら、�
 3. 送信量の調整：1分あたりのリクエスト数（RPM）が上限に達したら、ワーカーごとに送信時刻をずらします。1分あたりのトークン数（TPM）が上限に達したら、大きな入力を次の時間帯に回すか、1分間に送るトークン数を減らします。
 4. プロバイダーの確認：プロバイダーの処理能力が不足している場合は、[ルーティング設定](https://zenmux.ai/docs/guide/advanced/provider-routing.html)を確認します。同じモデルを扱う別のプロバイダーに空きがあり、ルートの設定で切り替えが許可されていれば、ZenMuxが自動で切り替えます。1社だけに固定したルートには、切り替え先がありません。
 
-### 中断したコードレビューの再開
+#### 中断したコードレビューの再開
 
 ボットがパーサーへのコメントを投稿した後、テストコードのレビュー中に429が返ったとします。キューに保存したコミットSHAをプルリクエストの最新のコミットSHAと照合し、一致していれば、レビューが終わっていない最初のファイルから再開します。コメントの投稿結果が分からない場合は、再送する前に投稿済みかどうかを確認します。
 
-## まとめ
+### まとめ
 
 支出上限に達した場合は予算を確認し、一時的なレート制限なら送信頻度を下げます。複数のワーカーでキーを共有し、プロバイダーが混雑しても同じモデルを使い続けたい場合は、ZenMuxが適しています。キーごとに上限を設定でき、プロバイダーの処理能力が不足したときには、ZenMuxがルート上で利用できる別のプロバイダーに切り替えます。
 
-## よくある質問
+### よくある質問
 
-### HTTP 429だけでプロバイダー側の制限だと判断できますか？
+#### HTTP 429だけでプロバイダー側の制限だと判断できますか？
 
 いいえ。ゲートウェイとプロバイダーのどちらも429を返すことがあります。エラーコードと、そのリクエストに対応するログを確認してください。
 
-### 送信先を指定するのはなぜですか？
+#### 送信先を指定するのはなぜですか？
 
 サービスごとにエラーの形式が異なるためです。同じSDKを使っていても、スクリプトは実際の送信先に合わせて判定方法を切り替えます。
 
-### レスポンス本文がHTMLでも解析できますか？
+#### レスポンス本文がHTMLでも解析できますか？
 
 はい。ステータスと対象のヘッダーを読み取ります。JSONのエラー項目はnull、layerはundeterminedになります。
 
-### トークンの残量が0なら、キーの上限に達したと判断できますか？
+#### トークンの残量が0なら、キーの上限に達したと判断できますか？
 
 いいえ。プロジェクトや組織全体の残量を示している場合があります。また、Anthropicは入力と出力のトークン残量をそれぞれ1,000トークン単位に丸めて返します。
 
-### 429エラーが出たら、毎回しばらく待って再試行すべきですか？
+#### 429エラーが出たら、毎回しばらく待って再試行すべきですか？
 
 いいえ。一時的な制限で、待っても処理期限に間に合う場合は再試行します。支出上限に達していたら、利用枠がリセットされるか、上限が変更されるまで待ちます。
 
-### プロバイダーを切り替えるとZenMuxのキーに設定した上限は解除されますか？
+#### プロバイダーを切り替えるとZenMuxのキーに設定した上限は解除されますか？
 
 いいえ。プロバイダーを切り替えても、そのキーの上限は変わりません。キーを共有するワーカー全体で、リクエスト数やトークン使用量を調整してください。
